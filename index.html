@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【六年級上學期期末評量複習網站】第6～9單元闖關與精熟挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --surface-card: #ffffff;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    .energy-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 分子/分母分數排版樣式 */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 0.25rem;
+    }
+    .math-frac-num {
+      padding: 0 0.3rem 0.1rem 0.3rem;
+      border-bottom: 1.75px solid currentColor;
+      font-weight: 800;
+    }
+    .math-frac-den {
+      padding: 0.1rem 0.3rem 0 0.3rem;
+      font-weight: 800;
+    }
+
+    /* 手寫板防捲動觸控設定 */
+    #scratchpadCanvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- 頂部導覽與能量積分列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌與標題 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center font-black text-lg shadow-md shrink-0 animate-float">
+          6上
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">
+              六年級上學期期末評量複習網站
+            </h1>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              第6～9單元闖關精熟版
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            依據課本、習作與隨堂練習單設計｜圓周率 π ＝ 3.14｜錯題三連練直到概念正確無誤
+          </p>
+        </div>
+      </div>
+
+      <!-- 遊戲狀態與模式切換 -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- 學生身分選擇 -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <span class="text-xs font-semibold text-slate-500 hidden md:inline">學習者：</span>
+          <select id="studentSelect" onchange="switchStudentProfile(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="小宇（601-03）">小宇（601-03）</option>
+            <option value="佑甄（601-08）">佑甄（601-08）</option>
+            <option value="建華（602-12）">建華（602-12）</option>
+            <option value="琳莉（602-19）">琳莉（602-19）</option>
+          </select>
+        </div>
+
+        <!-- 積分徽章 -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl" title="累積闖關積分">
+          <span class="text-base">⭐</span>
+          <span class="text-xs font-semibold text-amber-700 hidden sm:inline">積分</span>
+          <span id="hudScore" class="text-sm font-extrabold text-amber-900 tabular-nums">0</span>
+        </div>
+
+        <!-- 連擊徽章 -->
+        <div class="flex items-center gap-1.5 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl" title="連續答對次數">
+          <span class="text-base">🔥</span>
+          <span class="text-xs font-semibold text-orange-700 hidden sm:inline">連擊</span>
+          <span id="hudStreak" class="text-sm font-extrabold text-orange-900 tabular-nums">0</span>
+        </div>
+
+        <!-- 能量條 -->
+        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl energy-glow" title="闖關能量值（滿100%可獲得精熟加權獎勵）">
+          <span class="text-base">⚡</span>
+          <div class="w-20 sm:w-24">
+            <div class="flex justify-between text-[11px] font-bold text-emerald-800 tabular-nums">
+              <span>能量</span>
+              <span id="hudEnergyText">20%</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-200/80 rounded-full overflow-hidden mt-0.5">
+              <div id="hudEnergyBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 20%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition text-sm font-bold" title="切換音效">
+          🔊
+        </button>
+
+        <!-- 學生模式 / 後台模式切換 -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="btnStudentView" onclick="switchTopView('student')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition">
+            學生闖關
+          </button>
+          <button id="btnAdminView" onclick="switchTopView('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            教師後台
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 提示訊息橫幅（取代 alert） -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm font-semibold flex items-center gap-2.5 animate-pop">
+    <span id="toastIcon" class="text-lg">✨</span>
+    <span id="toastMessage">通知訊息</span>
+  </div>
+
+  <!-- 主內容區：學生闖關視圖 -->
+  <main id="studentView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+    <!-- 單元選擇列（第6～9單元） -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <button onclick="selectUnit(6)" id="unitTab-6" class="unit-tab text-left p-4 rounded-2xl border-2 transition-all bg-white border-indigo-600 shadow-md">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">第 6 單元</span>
+          <span id="unitMasteryBadge-6" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">待精熟</span>
+        </div>
+        <div class="font-extrabold text-base text-slate-900">圓周長與扇形周長</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between tabular-nums">
+          <span>30計算＋30應用</span>
+          <span id="unitAccLabel-6" class="font-bold text-indigo-600">正確率 --%</span>
+        </div>
+      </button>
+
+      <button onclick="selectUnit(7)" id="unitTab-7" class="unit-tab text-left p-4 rounded-2xl border-2 transition-all bg-white border-slate-200 hover:border-indigo-300">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">第 7 單元</span>
+          <span id="unitMasteryBadge-7" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">待精熟</span>
+        </div>
+        <div class="font-extrabold text-base text-slate-900">圓面積與扇形面積</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between tabular-nums">
+          <span>30計算＋30應用</span>
+          <span id="unitAccLabel-7" class="font-bold text-emerald-600">正確率 --%</span>
+        </div>
+      </button>
+
+      <button onclick="selectUnit(8)" id="unitTab-8" class="unit-tab text-left p-4 rounded-2xl border-2 transition-all bg-white border-slate-200 hover:border-indigo-300">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">第 8 單元</span>
+          <span id="unitMasteryBadge-8" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">待精熟</span>
+        </div>
+        <div class="font-extrabold text-base text-slate-900">認識速率</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between tabular-nums">
+          <span>30計算＋30應用</span>
+          <span id="unitAccLabel-8" class="font-bold text-sky-600">正確率 --%</span>
+        </div>
+      </button>
+
+      <button onclick="selectUnit(9)" id="unitTab-9" class="unit-tab text-left p-4 rounded-2xl border-2 transition-all bg-white border-slate-200 hover:border-indigo-300">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700">第 9 單元</span>
+          <span id="unitMasteryBadge-9" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">待精熟</span>
+        </div>
+        <div class="font-extrabold text-base text-slate-900">放大圖、縮圖與比例尺</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between tabular-nums">
+          <span>30計算＋30應用</span>
+          <span id="unitAccLabel-9" class="font-bold text-purple-600">正確率 --%</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- 單元總覽與正確率儀表板 -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="currentUnitTitle" class="text-xl sm:text-2xl font-black text-slate-900">第6單元：圓周長與扇形周長</h2>
+            <span id="currentUnitMasteryPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
+              🎯 挑戰目標：完成練習並清空錯題類似題，達成「概念正確無誤」
+            </span>
+          </div>
+          <p id="currentUnitSubtitle" class="text-sm text-slate-600 mt-1">
+            圓周率以 3.14 計算，掌握直徑、半徑、圓周長與扇形弧長、周長的關係。
+          </p>
+        </div>
+
+        <!-- 單元分頁籤（概念圖解 / 基礎計算30題 / 概念應用30題 / 錯題類似題特訓） -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchSubTab('concept')" id="subTab-concept" class="sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition">
+            📐 1. 概念圖解＆易錯迷思
+          </button>
+          <button onclick="switchSubTab('calc')" id="subTab-calc" class="sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🧮 2. 基礎計算題（30題）
+          </button>
+          <button onclick="switchSubTab('app')" id="subTab-app" class="sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🎒 3. 概念應用題（30題）
+          </button>
+          <button onclick="switchSubTab('remediation')" id="subTab-remediation" class="sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5">
+            🔁 4. 錯題類似題特訓
+            <span id="remediationCountBadge" class="px-2 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 正確率統計條 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">本單元總答題正確率</div>
+          <div id="statUnitAccuracy" class="text-2xl font-black text-indigo-600 mt-1 tabular-nums">0.0%</div>
+          <div id="statUnitAttemptDetail" class="text-[11px] text-slate-500 mt-0.5 tabular-nums">已作答 0 題次</div>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">計算題（30題）進度與正確率</div>
+          <div id="statCalcAccuracy" class="text-2xl font-black text-emerald-600 mt-1 tabular-nums">0.0%</div>
+          <div id="statCalcProgress" class="text-[11px] text-slate-500 mt-0.5 tabular-nums">完成 0 / 30 題</div>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">應用題（30題）進度與正確率</div>
+          <div id="statAppAccuracy" class="text-2xl font-black text-sky-600 mt-1 tabular-nums">0.0%</div>
+          <div id="statAppProgress" class="text-[11px] text-slate-500 mt-0.5 tabular-nums">完成 0 / 30 題</div>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">待征服錯題類似題</div>
+          <div id="statPendingMistakes" class="text-2xl font-black text-rose-600 mt-1 tabular-nums">0 項</div>
+          <div id="statMasteryStatusText" class="text-[11px] font-bold text-amber-700 mt-0.5">尚有待挑戰項目</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子分頁 1：重要概念、公式推演圖解與易錯迷思概念 -->
+    <section id="panel-concept" class="space-y-6 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：公式推演圖解（SVG 互動視覺化） -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Formula Derivation Diagram</span>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">核心公式推演圖解</h3>
+            </div>
+            <div id="diagramStepButtons" class="flex gap-1.5"></div>
+          </div>
+
+          <div id="formulaDiagramBox" class="bg-gradient-to-br from-slate-50 to-indigo-50/40 rounded-2xl border border-slate-200 p-4 flex items-center justify-center min-h-[270px]">
+            <!-- SVG 由 JS 動態渲染 -->
+          </div>
+
+          <div id="formulaDerivationSteps" class="space-y-2.5 text-sm text-slate-700 bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+            <!-- 推演說明由 JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 右側：單元重要概念與公式卡 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Key Concepts & Formulas</span>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">單元重要概念與公式</h3>
+            </div>
+            <div id="conceptCardsList" class="space-y-3">
+              <!-- 概念卡由 JS 動態渲染 -->
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            <button onclick="switchSubTab('calc')" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+              前往計算題（30題）→
+            </button>
+            <button onclick="switchSubTab('app')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+              前往應用題（30題）→
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 易錯迷思概念專區 -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Common Misconceptions</span>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">⚠️ 本單元高頻「易錯迷思概念」診斷與破解</h3>
+          </div>
+          <span class="text-xs text-slate-500 font-medium">答錯題目時系統會自動比對下列迷思並推送類似題特訓</span>
+        </div>
+        <div id="misconceptionGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 迷思卡片由 JS 動態渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 子分頁 2 & 3：30題計算題 / 30題應用題 -->
+    <section id="panel-quiz" class="hidden space-y-5 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側題目作答區（包含：題目本體 + 右側手寫計算板） -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span id="quizModePill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700">基礎計算題</span>
+              <span id="quizQuestionCounter" class="text-sm font-extrabold text-slate-700 tabular-nums">第 1 / 30 題</span>
+              <span id="quizSubtopicTag" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">子題型</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="prevQuestion()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">← 上一題</button>
+              <button onclick="nextQuestion()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">下一題 →</button>
+            </div>
+          </div>
+
+          <!-- 題目敘述（左）＋ 手寫計算板（右）並排區 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <!-- 題目敘述與提示 -->
+            <div class="md:col-span-6 flex flex-col justify-between bg-slate-50/80 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+              <div class="space-y-2.5">
+                <div class="text-xs font-extrabold text-indigo-600 tracking-wide">📖 題目內容</div>
+                <p id="quizPromptText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                  題目載入中...
+                </p>
+              </div>
+              <div id="quizHintBox" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm rounded-2xl p-3">
+                💡 <strong>解題提示：</strong><span id="quizHintContent"></span>
+              </div>
+            </div>
+
+            <!-- 題目右手邊：手寫計算板（附 筆、橡皮、清除） -->
+            <div class="md:col-span-6 bg-white rounded-2xl border-2 border-indigo-200/90 p-3 flex flex-col justify-between space-y-2.5 shadow-inner">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+                  ✍️ 手寫計算板
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="toolPenBtn" onclick="setScratchpadTool('pen')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
+                    ✏️ 筆
+                  </button>
+                  <button type="button" id="toolEraserBtn" onclick="setScratchpadTool('eraser')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    🧽 橡皮
+                  </button>
+                  <button type="button" onclick="clearScratchpad()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                    🗑️ 清除
+                  </button>
+                </div>
+              </div>
+
+              <div id="scratchpadWrapper" class="relative w-full h-52 sm:h-56 rounded-xl border border-dashed border-slate-300 bg-amber-50/20 overflow-hidden">
+                <canvas id="scratchpadCanvas"></canvas>
+              </div>
+              <div class="text-[11px] text-slate-500 flex items-center justify-between">
+                <span id="scratchpadModeLabel">目前工具：筆（書寫算式／草稿）</span>
+                <span>支援滑鼠、觸控筆與手指書寫</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 作答輸入區 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+            <label for="quizAnswerInput" class="block text-xs font-bold text-slate-600">
+              請輸入你的答案（可直接輸入數值或比，例如 <code class="bg-white px-1.5 py-0.5 rounded border">62.8</code> 或 <code class="bg-white px-1.5 py-0.5 rounded border">1:2500</code>；若需四捨五入或小數，系統會自動比對數值）：
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="quizAnswerInput" type="text" onkeydown="if(event.key==='Enter') submitCurrentQuizAnswer()" placeholder="輸入答案後按 Enter 或點擊送出作答" class="flex-1 px-4 py-3 rounded-xl bg-white border-2 border-slate-300 focus:border-indigo-600 focus:outline-none text-base font-bold text-slate-900 tabular-nums" />
+              <button onclick="toggleHint()" class="px-4 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition shrink-0">
+                💡 提示
+              </button>
+              <button onclick="submitCurrentQuizAnswer()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition shrink-0">
+                送出作答 ⚡
+              </button>
+            </div>
+            <div id="quizAcceptedFormatNote" class="text-xs text-slate-500"></div>
+          </div>
+
+          <!-- 即時作答回饋與錯題迷思診斷區 -->
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-pop space-y-3">
+            <!-- 由 JS 動態填入正確或錯題回饋 -->
+          </div>
+        </div>
+
+        <!-- 右側 30 題題號導覽板 -->
+        <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-900">題號導覽（共 30 題）</h4>
+            <button onclick="jumpToNextUnanswered()" class="text-xs font-bold text-indigo-600 hover:underline">跳至未作答</button>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> 答對</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> 錯題（待特訓）</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> 未作答</span>
+          </div>
+          <div id="questionGridNav" class="grid grid-cols-6 gap-2 max-h-[340px] overflow-y-auto custom-scrollbar pr-1">
+            <!-- 30 顆題號按鈕由 JS 渲染 -->
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>全單元共 240 題（每單元 60 題）</span>
+            <button onclick="switchSubTab('remediation')" class="font-bold text-rose-600 hover:underline">去解錯題類似題 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子分頁 4：錯題回饋、類似題三連練與持續特訓直到概念正確無誤 -->
+    <section id="panel-remediation" class="hidden space-y-6 animate-pop">
+      <div class="bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
+              🔁 智慧錯題精熟迴圈（1錯題 → 3類似題 → 錯題回饋 → 持續類似題 → 概念正確無誤）
+            </div>
+            <h3 class="text-xl sm:text-2xl font-black">錯題回饋與類似題特訓中心</h3>
+            <p class="text-xs sm:text-sm text-white/90">
+              每當答錯一題，系統會先提供 <strong>3 題類似題</strong> 進行練習與回饋；若仍有答錯，會<strong>繼續生成新的類似題型練習題</strong>，直到該項概念連續答對、完全正確無誤為止！
+            </p>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-3 text-right shrink-0">
+            <div class="text-xs font-semibold text-white/80">本單元特訓進度</div>
+            <div id="remMasteredSummary" class="text-xl font-black tabular-nums">0 / 0 項已精熟</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側：錯題與類似題任務清單 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h4 class="font-extrabold text-slate-900 flex items-center justify-between">
+            <span>本單元錯題任務清單</span>
+            <span class="text-xs font-normal text-slate-500">點選任務開始練習</span>
+          </h4>
+          <div id="remediationTaskList" class="space-y-2.5 max-h-[520px] overflow-y-auto custom-scrollbar pr-1">
+            <!-- 錯題任務由 JS 渲染 -->
+          </div>
+        </div>
+
+        <!-- 右側：類似題作答與回饋工作台 -->
+        <div id="remediationWorkbench" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="text-center py-10 text-slate-500">
+            <div class="text-4xl mb-2">🎯</div>
+            <p class="font-bold text-slate-700">目前沒有錯題或尚未選擇特訓任務</p>
+            <p class="text-xs mt-1">你可以在「基礎計算題」或「概念應用題」作答，若有錯題會自動進入這裡進行類似題特訓！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 教師後台管理視圖 -->
+  <main id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6 animate-pop">
+    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Teacher & Admin Dashboard</span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900">教師後台：學生作答情形與錯誤題目分析</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          即時檢視各班級學生於第 6～9 單元的作答題數、正確率、能量積分、易錯迷思分布及待特訓錯題明細。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportAdminReportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">
+          📥 匯出作答報表（CSV）
+        </button>
+        <button onclick="resetCurrentStudentData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition">
+          🗑️ 重置目前學生紀錄
+        </button>
+      </div>
+    </div>
+
+    <!-- 全班／全學生作答情形總表 -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <h3 class="text-lg font-black text-slate-900">一、 學生作答情形一覽表</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-slate-200 text-slate-600 text-xs uppercase bg-slate-50">
+              <th class="py-3 px-3 font-extrabold">學生姓名</th>
+              <th class="py-3 px-3 font-extrabold">累積積分 / 能量</th>
+              <th class="py-3 px-3 font-extrabold">總作答題次</th>
+              <th class="py-3 px-3 font-extrabold">整體正確率</th>
+              <th class="py-3 px-3 font-extrabold">第6單元（圓周）</th>
+              <th class="py-3 px-3 font-extrabold">第7單元（圓面積）</th>
+              <th class="py-3 px-3 font-extrabold">第8單元（速率）</th>
+              <th class="py-3 px-3 font-extrabold">第9單元（縮放比例尺）</th>
+              <th class="py-3 px-3 font-extrabold">待解錯題數</th>
+            </tr>
+          </thead>
+          <tbody id="adminStudentTableBody" class="divide-y divide-slate-100 tabular-nums">
+            <!-- 由 JS 渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 錯誤題目情形與迷思統計 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-black text-slate-900">二、 錯誤題目詳細紀錄（<span id="adminSelectedStudentLabel">小宇（601-03）</span>）</h3>
+          <select id="adminUnitFilter" onchange="renderAdminDashboard()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+            <option value="all">全部單元（第6～9單元）</option>
+            <option value="6">第6單元：圓周長與扇形周長</option>
+            <option value="7">第7單元：圓面積與扇形面積</option>
+            <option value="8">第8單元：認識速率</option>
+            <option value="9">第9單元：放大圖、縮圖與比例尺</option>
+          </select>
+        </div>
+        <div id="adminMistakeList" class="space-y-3 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </section>
+
+      <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 class="text-lg font-black text-slate-900">三、 高頻迷思概念分佈</h3>
+        <p class="text-xs text-slate-500">統計學生作答錯誤時觸發的迷思概念次數，協助教師進行差異化補救教學。</p>
+        <div id="adminMisconceptionStats" class="space-y-3">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    六年級上學期數學期末評量複習網站｜第 6～9 單元（圓周長與扇形周長、圓面積與扇形面積、認識速率、放大圖、縮圖與比例尺）｜本機儲存學習歷程
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 音效合成器（Web Audio API，無外部音檔依賴）
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === 'mastery') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(783.99, now + 0.09);
+          osc.frequency.setValueAtTime(987.77, now + 0.18);
+          osc.frequency.setValueAtTime(1174.66, now + 0.27);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(170, now + 0.22);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (err) {
+        // 忽略瀏覽器未授權音訊時的例外
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? '已開啟闖關音效' : '已靜音', '🎵');
+    }
+
+    function showToast(msg, icon = '✨') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 2. 第 6～9 單元完整教材、推演圖解、迷思概念與 240 題題庫（每單元 30 計算 + 30 應用）
+    // =========================================================================
+    const UNIT_META = {
+      6: {
+        id: 6,
+        title: '第6單元：圓周長與扇形周長',
+        subtitle: '從圓周率認識圓周長正逆算，進而計算扇形弧長、扇形周長與複合圖形外圍周長（π = 3.14）。',
+        accent: 'indigo',
+        concepts: [
+          {
+            title: '1. 圓周率與圓周長公式',
+            formulaHtml: '圓周長 ÷ 直徑 ＝ 圓周率（約 3.14）｜ 圓周長 ＝ 直徑 × 3.14 ＝ 半徑 × 2 × 3.14',
+            desc: '任何圓的圓周長與直徑的比值固定約為 3.14。已知圓周長求直徑用「圓周長 ÷ 3.14」，求半徑再「÷ 2」。'
+          },
+          {
+            title: '2. 扇形弧長與扇形周長',
+            formulaHtml:
+              '扇形弧長 ＝ 圓周長 × <span class="math-frac"><span class="math-frac-num">圓心角</span><span class="math-frac-den">360</span></span> ｜ 扇形周長 ＝ 扇形弧長 ＋ 半徑 × 2',
+            desc: '扇形周長是封閉外圍一圈的長度，除了彎彎的「弧長」外，一定要加上兩條直直的「半徑」（或半圓的直徑）。'
+          },
+          {
+            title: '3. 圓心角與弧長的比例關係',
+            formulaHtml: '圓心角 ： 周角 ＝ 扇形弧長 ： 圓周長',
+            desc: '同一個圓內，圓心角佔周角（360°）幾分之幾，弧長就佔圓周長幾分之幾；半徑變 k 倍，圓周長也變 k 倍。'
+          }
+        ],
+        misconceptions: [
+          {
+            code: 'M6-1',
+            tag: '扇形周長漏加半徑',
+            myth: '算扇形周長時，只算了「圓周長 × (圓心角 ÷ 360)」，忘記加上兩條半徑。',
+            fix: '扇形周長是「圍起來一圈」的邊長，弧長只是曲線部分，必須加上兩條半徑（半圓則要加一條直徑）。'
+          },
+          {
+            code: 'M6-2',
+            tag: '半徑與直徑混淆',
+            myth: '看到題目給「半徑 10 公分」就直接當直徑乘 3.14，或給「直徑 20 公分」又多乘 2。',
+            fix: '先圈出題目給的是「半徑」還是「直徑」：直徑 × 3.14 ＝ 半徑 × 2 × 3.14。'
+          },
+          {
+            code: 'M6-3',
+            tag: '逆算圓周長誤乘 3.14',
+            myth: '已知圓周長是 62.8 公分求直徑時，誤算成 62.8 × 3.14。',
+            fix: '圓周長＝直徑×3.14，反求直徑要用「除法」：圓周長 ÷ 3.14 ＝ 直徑。'
+          },
+          {
+            code: 'M6-4',
+            tag: '複合圖形內部邊長多算',
+            myth: '兩個圖形拼在一起或圓內有線段時，把內部重疊或沒有露在最外圍的邊也算進周長。',
+            fix: '想像用一條棉線緊緊繞圖形「最外圍一圈」，只有外圍輪廓線才算周長。'
+          }
+        ],
+        diagramSteps: [
+          {
+            label: '步驟1：圓周率 π ≈ 3.14',
+            explain: '把圓周長用直徑去量，發現圓周長大約是直徑的 3.14 倍，因此「圓周長 ＝ 直徑 × 3.14 ＝ 半徑 × 2 × 3.14」。'
+          },
+          {
+            label: '步驟2：扇形弧長比例',
+            explain: '整個圓周角是 360°，圓心角 θ 的扇形弧長佔全圓周長的 θ/360，所以「弧長 ＝ 圓周長 × (θ ÷ 360)」。'
+          },
+          {
+            label: '步驟3：扇形周長要加兩半徑',
+            explain: '繞扇形外圍走一圈，除了弧長之外，還要走兩條半徑（r + r = 2r），所以「扇形周長 ＝ 弧長 ＋ 半徑 × 2」。'
+          }
+        ]
+      },
+      7: {
+        id: 7,
+        title: '第7單元：圓面積與扇形面積',
+        subtitle: '由等分切割拼成近似長方形推導圓面積公式，進而計算扇形面積、圓環與複合圖形面積（π = 3.14）。',
+        accent: 'emerald',
+        concepts: [
+          {
+            title: '1. 圓面積公式推導',
+            formulaHtml: '圓面積 ＝ 半徑 × 半徑 × 3.14',
+            desc: '將圓等分成許多小扇形交錯拼成近似長方形：長方形的「長」相當於「圓周長的一半（半徑 × 3.14）」，「寬」相當於「半徑」。'
+          },
+          {
+            title: '2. 扇形面積公式',
+            formulaHtml:
+              '扇形面積 ＝ 圓面積 × <span class="math-frac"><span class="math-frac-num">圓心角</span><span class="math-frac-den">360</span></span> ＝ 半徑 × 半徑 × 3.14 × <span class="math-frac"><span class="math-frac-num">圓心角</span><span class="math-frac-den">360</span></span>',
+            desc: '扇形面積不需要加半徑！圓心角佔 360° 的幾分之幾，面積就佔圓面積的幾分之幾。'
+          },
+          {
+            title: '3. 面積倍率與拼補策略',
+            formulaHtml: '半徑變 n 倍 → 圓面積變 (n × n) 倍 ｜ 複合面積：整體減空白、局部拼湊',
+            desc: '半徑變成 2 倍，面積會變成 4 倍；遇到葉片形、圓環或綁繩吃草問題，善用拆解與拼補。'
+          }
+        ],
+        misconceptions: [
+          {
+            code: 'M7-1',
+            tag: '半徑變2倍誤以為面積變2倍',
+            myth: '認為半徑從 5 公分變成 10 公分（2 倍），面積也只變成 2 倍。',
+            fix: '面積公式有「半徑 × 半徑」，半徑變 2 倍時，面積會變 2 × 2 ＝ 4 倍！'
+          },
+          {
+            code: 'M7-2',
+            tag: '扇形面積誤加兩條半徑',
+            myth: '算扇形面積時，像算扇形周長一樣在最後加上「半徑 × 2」。',
+            fix: '「周長」要加兩條半徑，「面積」是平面大小，只要乘上圓心角佔 360° 的分數即可。'
+          },
+          {
+            code: 'M7-3',
+            tag: '圓環或步道半徑直接相減再平方',
+            myth: '外圓半徑 12m、內圓半徑 10m，誤算成 (12 - 10) × (12 - 10) × 3.14。',
+            fix: '先分別算大圓面積與小圓面積再相減，或用 (大半徑² － 小半徑²) × 3.14，不能先減再平方。'
+          },
+          {
+            code: 'M7-4',
+            tag: '綁繩吃草轉角縮短未分段',
+            myth: '繩長 20m 綁在 18m×30m 長方形角落，直接算整個半徑 20m 的圓面積。',
+            fix: '繩子碰到建築物邊角會折彎縮短（如 20 - 18 = 2m），必須分段畫出扇形再相加。'
+          }
+        ],
+        diagramSteps: [
+          {
+            label: '步驟1：切割等分扇形',
+            explain: '把圓形像切披薩一樣分成許多大小相同的扇形（例如 16 等分或 32 等分）。'
+          },
+          {
+            label: '步驟2：拼成近似長方形',
+            explain: '把扇形上下交錯排列，會拼出近似長方形：長 ＝ 圓周長 ÷ 2 ＝ 半徑 × 3.14，寬 ＝ 半徑。'
+          },
+          {
+            label: '步驟3：推得圓面積公式',
+            explain: '長方形面積 ＝ 長 × 寬 ＝ (半徑 × 3.14) × 半徑，整理成「圓面積 ＝ 半徑 × 半徑 × 3.14」。'
+          }
+        ]
+      },
+      8: {
+        id: 8,
+        title: '第8單元：認識速率',
+        subtitle: '理解平均每單位時間移動的距離稱為速率，熟練距離、時間、速率三者關係與單位換算。',
+        accent: 'sky',
+        concepts: [
+          {
+            title: '1. 速率的意義與比較原則',
+            formulaHtml: '速率 ＝ 距離 ÷ 時間 （常見單位：公里/時 km/h、公尺/分 m/min、公尺/秒 m/s）',
+            desc: '時間相同時，距離越遠越快；距離相同時，時間越少越快；時間與距離都不同時，先算單位時間的距離（速率）再比。'
+          },
+          {
+            title: '2. 距離、時間、速率關係式',
+            formulaHtml: '距離 ＝ 速率 × 時間 ｜ 時間 ＝ 距離 ÷ 速率',
+            desc: '注意單位必須一致！例如時速搭配「小時」，分速搭配「分鐘」，秒速搭配「秒鐘」。'
+          },
+          {
+            title: '3. 速率單位換算',
+            formulaHtml: '1時＝60分，1分＝60秒，1公里＝1000公尺，1公尺＝100公分',
+            desc: '時速轉分速：× 1000 ÷ 60；分速轉秒速：÷ 60；時速轉秒速：× 1000 ÷ 3600（或先轉分速再轉秒速）。'
+          }
+        ],
+        misconceptions: [
+          {
+            code: 'M8-1',
+            tag: '時間單位未換算直接乘除',
+            myth: '時速 60 公里行駛 30 分鐘，直接算 60 × 30 ＝ 1800 公里。',
+            fix: '時速的單位是「小時」，30 分鐘要先換成 0.5 小時（或 30/60 小時），60 × 0.5 ＝ 30 公里。'
+          },
+          {
+            code: 'M8-2',
+            tag: '求時間與求速率除法顛倒',
+            myth: '距離 240 公里、時速 60 公里求時間時，算成 60 ÷ 240。',
+            fix: '記得「距離 ÷ 速率 ＝ 時間」、「距離 ÷ 時間 ＝ 速率」，被除數通常是「距離」。'
+          },
+          {
+            code: 'M8-3',
+            tag: '來回行程忘記乘以 2',
+            myth: '甲乙相距 12 公里，來回一趟卻只用 12 公里計算總距離。',
+            fix: '「來回一趟」包含去程與回程，總距離是 12 × 2 ＝ 24 公里。'
+          },
+          {
+            code: 'M8-4',
+            tag: '秒速與分速換算倍率搞混',
+            myth: '分速 180 公尺換算成秒速時，誤算成 180 × 60。',
+            fix: '1 分鐘有 60 秒，每秒走的時間較短，距離會變小，所以要「÷ 60」：180 ÷ 60 ＝ 3 公尺/秒。'
+          }
+        ],
+        diagramSteps: [
+          {
+            label: '步驟1：單位時間的距離',
+            explain: '速率代表「經過 1 單位時間（1 小時、1 分鐘或 1 秒）所走的距離」，算式是「距離 ÷ 時間」。'
+          },
+          {
+            label: '步驟2：推導距離與時間',
+            explain: '每 1 單位時間走 v，走 t 單位時間就是「距離 ＝ 速率 × 時間」；反過來總距離除以每單位走的距離就是「時間 ＝ 距離 ÷ 速率」。'
+          },
+          {
+            label: '步驟3：跨單位換算檢核',
+            explain: '換算前先看題目要「大單位變小單位」還是「小單位變大單位」，並檢查數字大小是否符合直覺。'
+          }
+        ]
+      },
+      9: {
+        id: 9,
+        title: '第9單元：放大圖、縮圖與比例尺',
+        subtitle: '辨識放大圖與縮圖的對應邊、對應角與面積倍數，並運用比、比值與圖示解讀比例尺。',
+        accent: 'purple',
+        concepts: [
+          {
+            title: '1. 放大圖與縮圖的特性',
+            formulaHtml: '對應邊放大／縮小倍數相同 ｜ 對應角角度完全不變',
+            desc: '圖形放大或縮小時，形狀不變、大小改變；各組對應邊長同時乘以或除以相同倍率，但每個角的度數維持不變。'
+          },
+          {
+            title: '2. 邊長倍率與面積倍率',
+            formulaHtml: '邊長變 n 倍 → 面積變 (n × n) 倍 ｜ 邊長縮為 1/n 倍 → 面積縮為 1/(n×n) 倍',
+            desc: '正方形或長方形邊長放大 3 倍，長與寬各變 3 倍，面積會變 3 × 3 ＝ 9 倍。'
+          },
+          {
+            title: '3. 比例尺與地圖範圍',
+            formulaHtml: '比例尺 ＝ 縮圖長度 ： 實際長度 （或寫成比值 縮圖長 ÷ 實際長）',
+            desc: '計算前務必先統一單位（常換成公分）。比例尺分母越大（如 1:10000 比 1:500），涵蓋範圍越大、圖上物體越小。'
+          }
+        ],
+        misconceptions: [
+          {
+            code: 'M9-1',
+            tag: '放大圖誤以為角度也放大',
+            myth: '三角形放大 2 倍後，原本 60° 的角誤以為變成 120°。',
+            fix: '放大或縮小只改變「邊長」與「面積」，「角度」不會變大也不會變小！'
+          },
+          {
+            code: 'M9-2',
+            tag: '面積倍數誤以為等於邊長倍數',
+            myth: '邊長放大 3 倍的圖形，誤以為面積也只有原本的 3 倍。',
+            fix: '面積是長×寬（二維），邊長變 3 倍時，面積會變 3 × 3 ＝ 9 倍。'
+          },
+          {
+            code: 'M9-3',
+            tag: '比例尺前後項顛倒或單位未統一',
+            myth: '圖上 2 公分代表實際 1 公里，直接寫成 2 : 1 或忘記把 1 公里換成 100000 公分。',
+            fix: '比例尺是「縮圖長 ： 實際長」，且要先換成相同單位（如公分），再化為最簡整數比（通常前項為 1）。'
+          },
+          {
+            code: 'M9-4',
+            tag: '比例尺數字大誤以為範圍小',
+            myth: '看到 1 : 50000 與 1 : 500，誤以為 1 : 50000 看到的範圍比較小。',
+            fix: '1 : 50000 表示 1 單位代表實際 50000 單位，能看到更大範圍的區域，但細節較簡略。'
+          }
+        ],
+        diagramSteps: [
+          {
+            label: '步驟1：對應邊與對應角',
+            explain: '縮圖或放大圖中，對應邊成固定比例（×k 或 ÷k），但對應角的大小保持不變（∠A ＝ ∠D）。'
+          },
+          {
+            label: '步驟2：邊長 k 倍 → 面積 k² 倍',
+            explain: '邊長變 k 倍時，底和高（或長和寬）都變 k 倍，所以面積會變 k × k ＝ k² 倍。'
+          },
+          {
+            label: '步驟3：比例尺（圖上長 : 實際長）',
+            explain: '先將圖上長與實際長化成相同單位（例如都用公分），再寫成比「圖上長 : 實際長」或比值。'
+          }
+        ]
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 題庫產生器：確保第 6、7、8、9 單元各有 30 題計算題 + 30 題應用題（共 240 題）
+    // 且每一題都有：id, unit, mode ('calc'|'app'), subtopic, prompt, answer, displayAnswer, hint, steps, misconceptionCode
+    // -------------------------------------------------------------------------
+    function buildAllQuestions() {
+      const bank = {
+        6: { calc: [], app: [] },
+        7: { calc: [], app: [] },
+        8: { calc: [], app: [] },
+        9: { calc: [], app: [] }
+      };
+
+      const round2 = (n) => Math.round(n * 100) / 100;
+
+      // ================= 第 6 單元：圓周長與扇形周長（30計算 + 30應用） =================
+      const u6Diameters = [10, 14, 20, 25, 30, 35, 40, 50, 16, 24];
+      const u6Radii = [5, 7, 10, 12, 15, 18, 20, 25, 8, 14];
+      const u6ReverseCircs = [31.4, 62.8, 94.2, 125.6, 157, 47.1, 78.5, 109.9, 188.4, 219.8];
+
+      // 計算題 1~10：直徑或半徑求圓周長
+      for (let i = 0; i < 10; i++) {
+        if (i % 2 === 0) {
+          const d = u6Diameters[i];
+          const ans = round2(d * 3.14);
+          bank[6].calc.push({
+            id: `U6-C-${i + 1}`,
+            unit: 6,
+            mode: 'calc',
+            subtopic: '直徑求圓周長',
+            prompt: `【計算 ${i + 1}】一個圓的直徑是 ${d} 公分，它的圓周長大約是多少公分？（圓周率用 3.14 計算）`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: `直接套用公式：圓周長 ＝ 直徑 × 3.14。`,
+            steps: `直徑是 ${d} 公分 → ${d} × 3.14 ＝ ${ans}（公分）。`,
+            misconceptionCode: 'M6-2'
+          });
+        } else {
+          const r = u6Radii[i];
+          const ans = round2(r * 2 * 3.14);
+          bank[6].calc.push({
+            id: `U6-C-${i + 1}`,
+            unit: 6,
+            mode: 'calc',
+            subtopic: '半徑求圓周長',
+            prompt: `【計算 ${i + 1}】一個圓的半徑是 ${r} 公分，它的圓周長大約是多少公分？（圓周率用 3.14 計算）`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: `先算直徑（半徑 × 2），再乘以 3.14。`,
+            steps: `半徑 ${r} 公分，直徑為 ${r} × 2 ＝ ${r * 2} 公分 → ${r * 2} × 3.14 ＝ ${ans}（公分）。`,
+            misconceptionCode: 'M6-2'
+          });
+        }
+      }
+
+      // 計算題 11~20：已知圓周長逆算直徑或半徑
+      for (let i = 0; i < 10; i++) {
+        const c = u6ReverseCircs[i];
+        const d = round2(c / 3.14);
+        if (i % 2 === 0) {
+          bank[6].calc.push({
+            id: `U6-C-${i + 11}`,
+            unit: 6,
+            mode: 'calc',
+            subtopic: '逆算直徑',
+            prompt: `【計算 ${i + 11}】一個圓的圓周長大約是 ${c} 公分，這個圓的直徑是多少公分？（圓周率用 3.14 計算）`,
+            answer: String(d),
+            displayAnswer: `${d} 公分`,
+            hint: `圓周長 ÷ 3.14 ＝ 直徑。`,
+            steps: `${c} ÷ 3.14 ＝ ${d}（公分）。`,
+            misconceptionCode: 'M6-3'
+          });
+        } else {
+          const r = round2(d / 2);
+          bank[6].calc.push({
+            id: `U6-C-${i + 11}`,
+            unit: 6,
+            mode: 'calc',
+            subtopic: '逆算半徑',
+            prompt: `【計算 ${i + 11}】一個圓的圓周長大約是 ${c} 公分，這個圓的半徑是多少公分？（圓周率用 3.14 計算）`,
+            answer: String(r),
+            displayAnswer: `${r} 公分`,
+            hint: `先用「圓周長 ÷ 3.14」算出直徑，再「÷ 2」求半徑。`,
+            steps: `直徑 ＝ ${c} ÷ 3.14 ＝ ${d} 公分 → 半徑 ＝ ${d} ÷ 2 ＝ ${r}（公分）。`,
+            misconceptionCode: 'M6-3'
+          });
+        }
+      }
+
+      // 計算題 21~30：扇形弧長與扇形周長
+      const sectorSpecs = [
+        { r: 12, deg: 90, type: 'perim' },
+        { r: 18, deg: 120, type: 'perim' },
+        { r: 20, deg: 180, type: 'perim' },
+        { r: 30, deg: 60, type: 'arc' },
+        { r: 24, deg: 150, type: 'perim' },
+        { r: 10, deg: 270, type: 'perim' },
+        { r: 15, deg: 72, type: 'arc' },
+        { r: 16, deg: 135, type: 'perim' },
+        { r: 25, deg: 36, type: 'arc' },
+        { r: 14, deg: 90, type: 'perim' }
+      ];
+      sectorSpecs.forEach((sp, idx) => {
+        const arc = round2(sp.r * 2 * 3.14 * (sp.deg / 360));
+        if (sp.type === 'arc') {
+          bank[6].calc.push({
+            id: `U6-C-${idx + 21}`,
+            unit: 6,
+            mode: 'calc',
+            subtopic: '扇形弧長計算',
+            prompt: `【計算 ${idx + 21}】一個半徑 ${sp.r} 公分、圓心角 ${sp.deg}° 的扇形，它的「弧長」大約是多少公分？（圓周率用 3.14 計算）`,
+            answer: String(arc),
+            displayAnswer: `${arc} 公分`,
+            hint: `弧長 ＝ 半徑 × 2 × 3.14 × (圓心角 ÷ 360)。`,
+            steps: `${sp.r} × 2 × 3.14 × (${sp.deg} ÷ 360) ＝ ${arc}（公分）。`,
+            misconceptionCode: 'M6-2'
+          });
+        } else {
+          const perim = round2(arc + sp.r * 2);
+          bank[6].calc.push({
+            id: `U6-C-${idx + 21}`,
+            unit: 6,
+            mode: 'calc',
+            subtopic: '扇形周長計算',
+            prompt: `【計算 ${idx + 21}】一個半徑 ${sp.r} 公分、圓心角 ${sp.deg}° 的扇形，它的「周長」大約是多少公分？（圓周率用 3.14 計算）`,
+            answer: String(perim),
+            displayAnswer: `${perim} 公分`,
+            hint: `扇形周長 ＝ 弧長 ＋ 兩條半徑（${sp.r} × 2）。`,
+            steps: `弧長 ＝ ${sp.r} × 2 × 3.14 × (${sp.deg} ÷ 360) ＝ ${arc} 公分；周長 ＝ ${arc} ＋ ${sp.r * 2} ＝ ${perim}（公分）。`,
+            misconceptionCode: 'M6-1'
+          });
+        }
+      });
+
+      // 應用題 1~30（第 6 單元）
+      const u6AppTemplates = [
+        (i) => {
+          const d = 40 + i * 5;
+          const ans = round2(d * 3.14);
+          return {
+            subtopic: '鍋蓋與圓形物品圍繞',
+            prompt: `【應用 ${i + 1}】佑甄測量一個直徑 ${d} 公分的圓形鍋蓋，用繩子繞鍋蓋外圍一圈，繩子長度大約是多少公分？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: `繞一圈就是求圓周長：直徑 × 3.14。`,
+            steps: `${d} × 3.14 ＝ ${ans}（公分）。`,
+            misconceptionCode: 'M6-2'
+          };
+        },
+        (i) => {
+          const r = 15 + i * 2;
+          const ans = round2(r * 2 * 3.14);
+          return {
+            subtopic: '車輪轉動一圈距離',
+            prompt: `【應用 ${i + 1}】腳踏車前輪的半徑是 ${r} 公分，車輪向前轉動 1 圈，車子大約前進多少公分？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: `轉 1 圈的距離就是圓周長：半徑 × 2 × 3.14。`,
+            steps: `${r} × 2 × 3.14 ＝ ${ans}（公分）。`,
+            misconceptionCode: 'M6-2'
+          };
+        },
+        (i) => {
+          const turns = 10 + i * 5;
+          const d = 50;
+          const ans = round2(d * 3.14 * turns);
+          return {
+            subtopic: '車輪轉動多圈距離',
+            prompt: `【應用 ${i + 1}】一個直徑 ${d} 公分的滾輪，在操場上滾動 ${turns} 圈，滾過的距離大約是多少公分？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: `先算 1 圈距離（${d} × 3.14），再乘以圈數 ${turns}。`,
+            steps: `${d} × 3.14 × ${turns} ＝ ${ans}（公分）。`,
+            misconceptionCode: 'M6-2'
+          };
+        },
+        (i) => {
+          const r = 20 + i;
+          const halfPerim = round2(r * 3.14 + r * 2);
+          return {
+            subtopic: '半圓形看板周長',
+            prompt: `【應用 ${i + 1}】下圖是一個半徑 ${r} 公分的半圓形看板（含直徑底邊），這個看板的周長大約是多少公分？`,
+            answer: String(halfPerim),
+            displayAnswer: `${halfPerim} 公分`,
+            hint: `半圓周長 ＝ 半圓弧長（半徑 × 3.14）＋ 直徑（半徑 × 2）。`,
+            steps: `半圓弧長 ＝ ${r} × 3.14 ＝ ${round2(r * 3.14)} 公分；加上直徑 ${r * 2} 公分 ＝ ${halfPerim}（公分）。`,
+            misconceptionCode: 'M6-1'
+          };
+        },
+        (i) => {
+          const mult = 2 + (i % 3);
+          return {
+            subtopic: '圓周長倍率變化',
+            prompt: `【應用 ${i + 1}】小華畫了一個圓，後來把圓的半徑擴大為原來的 ${mult} 倍，新圓的圓周長會變成原本的幾倍？`,
+            answer: String(mult),
+            displayAnswer: `${mult} 倍`,
+            hint: `圓周長與半徑、直徑成正比，半徑變幾倍，圓周長就變幾倍。`,
+            steps: `半徑變 ${mult} 倍，直徑也變 ${mult} 倍，所以圓周長變 ${mult} 倍。`,
+            misconceptionCode: 'M6-2'
+          };
+        },
+        (i) => {
+          const d = 18 + i * 2;
+          const ans = round2(d * 4 + d * 3.14);
+          return {
+            subtopic: '正方形內最大圓與外框周長和',
+            prompt: `【應用 ${i + 1}】一個邊長 ${d} 公分的正方形內畫一個最大的圓，正方形周長與最大圓周長的和大約是多少公分？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: `正方形內最大圓的直徑等於正方形邊長 ${d} 公分。`,
+            steps: `正方形周長 ${d} × 4 ＝ ${d * 4} 公分；圓周長 ${d} × 3.14 ＝ ${round2(d * 3.14)} 公分；相加為 ${ans}（公分）。`,
+            misconceptionCode: 'M6-4'
+          };
+        }
+      ];
+
+      for (let i = 0; i < 30; i++) {
+        const item = u6AppTemplates[i % u6AppTemplates.length](i);
+        bank[6].app.push({
+          id: `U6-A-${i + 1}`,
+          unit: 6,
+          mode: 'app',
+          ...item
+        });
+      }
+
+      // ================= 第 7 單元：圓面積與扇形面積（30計算 + 30應用） =================
+      const u7Radii = [5, 10, 7, 8, 12, 15, 20, 6, 9, 30];
+      const u7Diams = [10, 20, 14, 16, 24, 30, 40, 12, 18, 50];
+
+      // 計算題 1~10：圓面積正算
+      for (let i = 0; i < 10; i++) {
+        if (i % 2 === 0) {
+          const r = u7Radii[i];
+          const area = round2(r * r * 3.14);
+          bank[7].calc.push({
+            id: `U7-C-${i + 1}`,
+            unit: 7,
+            mode: 'calc',
+            subtopic: '半徑求圓面積',
+            prompt: `【計算 ${i + 1}】一個半徑 ${r} 公分的圓，它的面積大約是多少平方公分？（圓周率用 3.14 計算）`,
+            answer: String(area),
+            displayAnswer: `${area} 平方公分`,
+            hint: `圓面積 ＝ 半徑 × 半徑 × 3.14。`,
+            steps: `${r} × ${r} × 3.14 ＝ ${area}（平方公分）。`,
+            misconceptionCode: 'M7-1'
+          });
+        } else {
+          const d = u7Diams[i];
+          const r = d / 2;
+          const area = round2(r * r * 3.14);
+          bank[7].calc.push({
+            id: `U7-C-${i + 1}`,
+            unit: 7,
+            mode: 'calc',
+            subtopic: '直徑求圓面積',
+            prompt: `【計算 ${i + 1}】一個直徑 ${d} 公分的圓，它的面積大約是多少平方公分？（圓周率用 3.14 計算）`,
+            answer: String(area),
+            displayAnswer: `${area} 平方公分`,
+            hint: `先將直徑除以 2 算出半徑（${d} ÷ 2 ＝ ${r}），再用「半徑 × 半徑 × 3.14」。`,
+            steps: `半徑 ＝ ${d} ÷ 2 ＝ ${r} 公分 → ${r} × ${r} × 3.14 ＝ ${area}（平方公分）。`,
+            misconceptionCode: 'M7-1'
+          });
+        }
+      }
+
+      // 計算題 11~20：扇形面積計算
+      const areaSectors = [
+        { r: 10, deg: 90 },
+        { r: 20, deg: 180 },
+        { r: 12, deg: 120 },
+        { r: 30, deg: 60 },
+        { r: 6, deg: 270 },
+        { r: 10, deg: 72 },
+        { r: 20, deg: 45 },
+        { r: 12, deg: 150 },
+        { r: 10, deg: 36 },
+        { r: 24, deg: 90 }
+      ];
+      areaSectors.forEach((s, idx) => {
+        const ans = round2(s.r * s.r * 3.14 * (s.deg / 360));
+        bank[7].calc.push({
+          id: `U7-C-${idx + 11}`,
+          unit: 7,
+          mode: 'calc',
+          subtopic: '扇形面積計算',
+          prompt: `【計算 ${idx + 11}】一個半徑 ${s.r} 公分、圓心角 ${s.deg}° 的扇形，它的面積大約是多少平方公分？（圓周率用 3.14 計算）`,
+          answer: String(ans),
+          displayAnswer: `${ans} 平方公分`,
+          hint: `扇形面積 ＝ 半徑 × 半徑 × 3.14 × (圓心角 ÷ 360)，不用加半徑喔！`,
+          steps: `${s.r} × ${s.r} × 3.14 × (${s.deg} ÷ 360) ＝ ${ans}（平方公分）。`,
+          misconceptionCode: 'M7-2'
+        });
+      });
+
+      // 計算題 21~30：圓環面積與正方形減圓面積
+      for (let i = 0; i < 10; i++) {
+        if (i % 2 === 0) {
+          const rIn = 8 + i;
+          const rOut = rIn + 4;
+          const ring = round2((rOut * rOut - rIn * rIn) * 3.14);
+          bank[7].calc.push({
+            id: `U7-C-${i + 21}`,
+            unit: 7,
+            mode: 'calc',
+            subtopic: '圓環面積計算',
+            prompt: `【計算 ${i + 21}】一個大圓半徑 ${rOut} 公分、小圓半徑 ${rIn} 公分的圓環，鋪色面積大約是多少平方公分？（圓周率用 3.14 計算）`,
+            answer: String(ring),
+            displayAnswer: `${ring} 平方公分`,
+            hint: `圓環面積 ＝ 大圓面積 － 小圓面積 ＝ (大半徑² － 小半徑²) × 3.14。`,
+            steps: `(${rOut}×${rOut} － ${rIn}×${rIn}) × 3.14 ＝ (${rOut * rOut - rIn * rIn}) × 3.14 ＝ ${ring}（平方公分）。`,
+            misconceptionCode: 'M7-3'
+          });
+        } else {
+          const side = 10 + i * 2;
+          const r = side / 2;
+          const diff = round2(side * side - r * r * 3.14);
+          bank[7].calc.push({
+            id: `U7-C-${i + 21}`,
+            unit: 7,
+            mode: 'calc',
+            subtopic: '正方形剪最大圓剩餘面積',
+            prompt: `【計算 ${i + 21}】在邊長 ${side} 公分的正方形內剪下一個最大的圓，剩下的面積大約是多少平方公分？（圓周率用 3.14 計算）`,
+            answer: String(diff),
+            displayAnswer: `${diff} 平方公分`,
+            hint: `正方形面積（邊長×邊長）減去最大圓面積（半徑 ${r} 公分）。`,
+            steps: `正方形 ${side}×${side} ＝ ${side * side}；圓面積 ${r}×${r}×3.14 ＝ ${round2(r * r * 3.14)}；相減得 ${diff}（平方公分）。`,
+            misconceptionCode: 'M7-1'
+          });
+        }
+      }
+
+      // 應用題 1~30（第 7 單元）
+      const u7AppTemplates = [
+        (i) => {
+          const d = 16 + i * 2;
+          const r = d / 2;
+          const ans = round2(r * r * 3.14);
+          return {
+            subtopic: '圓形桌面與披薩面積',
+            prompt: `【應用 ${i + 1}】一張圓形餐桌的直徑是 ${d} 公分，桌面面積大約是多少平方公分？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 平方公分`,
+            hint: `先算半徑（${d} ÷ 2 ＝ ${r} 公分），再算半徑 × 半徑 × 3.14。`,
+            steps: `半徑 ＝ ${r} 公分 → ${r} × ${r} × 3.14 ＝ ${ans}（平方公分）。`,
+            misconceptionCode: 'M7-1'
+          };
+        },
+        (i) => {
+          const mult = 2 + (i % 3);
+          const ans = mult * mult;
+          return {
+            subtopic: '半徑倍率與面積倍率',
+            prompt: `【應用 ${i + 1}】大圓的半徑是小圓半徑的 ${mult} 倍，大圓面積是小圓面積的幾倍？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 倍`,
+            hint: `半徑變 ${mult} 倍，面積會變「${mult} × ${mult}」倍。`,
+            steps: `${mult} × ${mult} ＝ ${ans}（倍）。`,
+            misconceptionCode: 'M7-1'
+          };
+        },
+        (i) => {
+          const rIn = 10 + i;
+          const pathW = 2;
+          const rOut = rIn + pathW;
+          const ans = round2((rOut * rOut - rIn * rIn) * 3.14);
+          return {
+            subtopic: '水池周圍步道面積',
+            prompt: `【應用 ${i + 1}】半徑 ${rIn} 公尺的圓形水池外圍，鋪了一條寬 ${pathW} 公尺的碎石步道，步道的面積大約是多少平方公尺？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 平方公尺`,
+            hint: `外圓半徑是 ${rIn} ＋ ${pathW} ＝ ${rOut} 公尺，用大圓面積減小圓面積。`,
+            steps: `外半徑 ${rOut} 公尺 → (${rOut}×${rOut} － ${rIn}×${rIn}) × 3.14 ＝ ${ans}（平方公尺）。`,
+            misconceptionCode: 'M7-3'
+          };
+        },
+        (i) => {
+          const side = 12 + i * 2;
+          const leaf = round2((side * side * 3.14 * 0.25 - side * side * 0.5) * 2);
+          return {
+            subtopic: '正方形內葉片形面積',
+            prompt: `【應用 ${i + 1}】在邊長 ${side} 公分的正方形內，分別以兩個相對頂點為圓心、邊長為半徑畫 $\frac{1}{4}$ 圓，中間重疊的「葉片形」面積大約是多少平方公分？`,
+            answer: String(leaf),
+            displayAnswer: `${leaf} 平方公分`,
+            hint: `兩個 $\frac{1}{4}$ 圓相加減去一個正方形面積：扇形×2 － 正方形。`,
+            steps: `兩個 $\frac{1}{4}$ 圓面積和 ＝ ${side}×${side}×3.14×0.5 ＝ ${round2(side * side * 3.14 * 0.5)}；減去正方形 ${side*side} ＝ ${leaf}（平方公分）。`,
+            misconceptionCode: 'M7-2'
+          };
+        },
+        (i) => {
+          const r = 10 + (i % 5) * 2;
+          const rope = r + 4;
+          const over = rope - r;
+          const ans = round2(r * r * 3.14 * 0.75 + over * over * 3.14 * 0.25);
+          return {
+            subtopic: '綁羊吃草轉角折彎',
+            prompt: `【應用 ${i + 1}】一隻羊用長 ${rope} 公尺的繩子拴在邊長 ${r} 公尺的正方形倉庫角落，羊最多能吃到草的面積大約是多少平方公尺？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 平方公尺`,
+            hint: `先算半徑 ${rope} 公尺的 $\frac{3}{4}$ 圓，再加上繞過邊角後剩餘 ${over} 公尺的 $\frac{1}{4}$ 圓。`,
+            steps: `${rope}²×3.14×(3/4) ＋ ${over}²×3.14×(1/4) ＝ ${ans}（平方公尺）。`,
+            misconceptionCode: 'M7-4'
+          };
+        },
+        (i) => {
+          const r = 12 + i;
+          const deg = 60 + (i % 4) * 30;
+          const ans = round2(r * r * 3.14 * (deg / 360));
+          return {
+            subtopic: '扇形舞台或草坪面積',
+            prompt: `【應用 ${i + 1}】公園裡有一塊半徑 ${r} 公尺、圓心角 ${deg}° 的扇形花圃，花圃面積大約是多少平方公尺？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 平方公尺`,
+            hint: `扇形面積 ＝ 半徑 × 半徑 × 3.14 × (圓心角 ÷ 360)。`,
+            steps: `${r} × ${r} × 3.14 × (${deg} ÷ 360) ＝ ${ans}（平方公尺）。`,
+            misconceptionCode: 'M7-2'
+          };
+        }
+      ];
+
+      for (let i = 0; i < 30; i++) {
+        const item = u7AppTemplates[i % u7AppTemplates.length](i);
+        bank[7].app.push({
+          id: `U7-A-${i + 1}`,
+          unit: 7,
+          mode: 'app',
+          ...item
+        });
+      }
+
+      // ================= 第 8 單元：認識速率（30計算 + 30應用） =================
+      // 計算題 1~10：求速率（距離 ÷ 時間）
+      for (let i = 0; i < 10; i++) {
+        if (i < 5) {
+          const hours = 2 + i;
+          const speed = 55 + i * 5;
+          const dist = hours * speed;
+          bank[8].calc.push({
+            id: `U8-C-${i + 1}`,
+            unit: 8,
+            mode: 'calc',
+            subtopic: '求時速',
+            prompt: `【計算 ${i + 1}】行駛 ${dist} 公里花了 ${hours} 小時，平均時速是多少公里/時？`,
+            answer: String(speed),
+            displayAnswer: `${speed} 公里/時`,
+            hint: `速率 ＝ 距離 ÷ 時間。`,
+            steps: `${dist} ÷ ${hours} ＝ ${speed}（公里/時）。`,
+            misconceptionCode: 'M8-2'
+          });
+        } else {
+          const mins = 10 + (i - 5) * 5;
+          const speed = 60 + (i - 5) * 10;
+          const dist = mins * speed;
+          bank[8].calc.push({
+            id: `U8-C-${i + 1}`,
+            unit: 8,
+            mode: 'calc',
+            subtopic: '求分速',
+            prompt: `【計算 ${i + 1}】走了 ${dist} 公尺花了 ${mins} 分鐘，平均分速是多少公尺/分？`,
+            answer: String(speed),
+            displayAnswer: `${speed} 公尺/分`,
+            hint: `分速 ＝ 距離（公尺）÷ 時間（分鐘）。`,
+            steps: `${dist} ÷ ${mins} ＝ ${speed}（公尺/分）。`,
+            misconceptionCode: 'M8-2'
+          });
+        }
+      }
+
+      // 計算題 11~20：求距離（速率 × 時間）與求時間（距離 ÷ 速率）
+      for (let i = 0; i < 10; i++) {
+        if (i % 2 === 0) {
+          const speed = 40 + i * 4;
+          const hrs = 2 + (i % 3);
+          const dist = round2(speed * hrs);
+          bank[8].calc.push({
+            id: `U8-C-${i + 11}`,
+            unit: 8,
+            mode: 'calc',
+            subtopic: '求距離',
+            prompt: `【計算 ${i + 11}】以時速 ${speed} 公里行駛 ${hrs} 小時，共走了多少公里？`,
+            answer: String(dist),
+            displayAnswer: `${dist} 公里`,
+            hint: `距離 ＝ 速率 × 時間。`,
+            steps: `${speed} × ${hrs} ＝ ${dist}（公里）。`,
+            misconceptionCode: 'M8-2'
+          });
+        } else {
+          const speed = 50 + i * 3;
+          const hrs = 3;
+          const dist = speed * hrs;
+          bank[8].calc.push({
+            id: `U8-C-${i + 11}`,
+            unit: 8,
+            mode: 'calc',
+            subtopic: '求時間',
+            prompt: `【計算 ${i + 11}】全長 ${dist} 公里的路段，以時速 ${speed} 公里行駛，需要幾小時？`,
+            answer: String(hrs),
+            displayAnswer: `${hrs} 小時`,
+            hint: `時間 ＝ 距離 ÷ 速率。`,
+            steps: `${dist} ÷ ${speed} ＝ ${hrs}（小時）。`,
+            misconceptionCode: 'M8-2'
+          });
+        }
+      }
+
+      // 計算題 21~30：速率單位換算
+      const convSpecs = [
+        { prompt: '時速 72 公里等於秒速多少公尺？', ans: 20, hint: '72 × 1000 ÷ 3600 ＝ 20。', m: 'M8-4' },
+        { prompt: '分速 240 公尺等於秒速多少公尺？', ans: 4, hint: '1 分鐘 60 秒，240 ÷ 60 ＝ 4。', m: 'M8-4' },
+        { prompt: '秒速 15 公尺等於分速多少公尺？', ans: 900, hint: '1 分鐘 60 秒，15 × 60 ＝ 900。', m: 'M8-4' },
+        { prompt: '時速 108 公里等於分速多少公尺？', ans: 1800, hint: '108 × 1000 ÷ 60 ＝ 1800。', m: 'M8-4' },
+        { prompt: '秒速 25 公尺等於時速多少公里？', ans: 90, hint: '25 × 3600 ÷ 1000 ＝ 90。', m: 'M8-4' },
+        { prompt: '分速 1.5 公里等於時速多少公里？', ans: 90, hint: '1 小時 60 分鐘，1.5 × 60 ＝ 90。', m: 'M8-1' },
+        { prompt: '時速 54 公里等於秒速多少公尺？', ans: 15, hint: '54 × 1000 ÷ 3600 ＝ 15。', m: 'M8-4' },
+        { prompt: '秒速 8 公尺等於分速多少公尺？', ans: 480, hint: '8 × 60 ＝ 480。', m: 'M8-4' },
+        { prompt: '分速 360 公尺等於秒速多少公尺？', ans: 6, hint: '360 ÷ 60 ＝ 6。', m: 'M8-4' },
+        { prompt: '時速 144 公里等於秒速多少公尺？', ans: 40, hint: '144 × 1000 ÷ 3600 ＝ 40。', m: 'M8-4' }
+      ];
+      convSpecs.forEach((c, idx) => {
+        bank[8].calc.push({
+          id: `U8-C-${idx + 21}`,
+          unit: 8,
+          mode: 'calc',
+          subtopic: '速率單位換算',
+          prompt: `【計算 ${idx + 21}】${c.prompt}`,
+          answer: String(c.ans),
+          displayAnswer: String(c.ans),
+          hint: c.hint,
+          steps: `依單位換算關係計算，答案為 ${c.ans}。`,
+          misconceptionCode: c.m
+        });
+      });
+
+      // 應用題 1~30（第 8 單元）
+      const u8AppTemplates = [
+        (i) => {
+          const dist = 360 + i * 60;
+          const mins = 12;
+          const speed = dist / mins;
+          return {
+            subtopic: '路跑與步行速率',
+            prompt: `【應用 ${i + 1}】小宇在操場跑了 ${dist} 公尺，花了 ${mins} 分鐘，小宇跑步的分速是多少公尺/分？`,
+            answer: String(speed),
+            displayAnswer: `${speed} 公尺/分`,
+            hint: `分速 ＝ 距離 ÷ 時間（分鐘）。`,
+            steps: `${dist} ÷ ${mins} ＝ ${speed}（公尺/分）。`,
+            misconceptionCode: 'M8-2'
+          };
+        },
+        (i) => {
+          const speed = 60 + i * 5;
+          const mins = 30;
+          const ans = round2(speed * (mins / 60));
+          return {
+            subtopic: '分鐘轉小時求距離',
+            prompt: `【應用 ${i + 1}】爸爸開車以時速 ${speed} 公里的速率行駛 ${mins} 分鐘，一共行駛了多少公里？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公里`,
+            hint: `先將 ${mins} 分鐘換成 ${mins / 60} 小時，再用時速 × 小時。`,
+            steps: `${mins} 分鐘 ＝ ${mins / 60} 小時 → ${speed} × ${mins / 60} ＝ ${ans}（公里）。`,
+            misconceptionCode: 'M8-1'
+          };
+        },
+        (i) => {
+          const oneWay = 15 + i * 3;
+          const roundDist = oneWay * 2;
+          const speed = 60;
+          const hrs = round2(roundDist / speed);
+          return {
+            subtopic: '來回行程時間',
+            prompt: `【應用 ${i + 1}】甲、乙兩地相距 ${oneWay} 公里，貨車以時速 ${speed} 公里「來回」一趟，一共需要幾小時？`,
+            answer: String(hrs),
+            displayAnswer: `${hrs} 小時`,
+            hint: `來回一趟總距離是 ${oneWay} × 2 ＝ ${roundDist} 公里，再除以時速 ${speed}。`,
+            steps: `總距離 ${oneWay} × 2 ＝ ${roundDist} 公里 → ${roundDist} ÷ ${speed} ＝ ${hrs}（小時）。`,
+            misconceptionCode: 'M8-3'
+          };
+        },
+        (i) => {
+          const stepLen = 0.5;
+          const stepsCount = 1200 + i * 120;
+          const mins = 10;
+          const totalDist = stepLen * stepsCount;
+          const mPerMin = totalDist / mins;
+          return {
+            subtopic: '步長與行走速率',
+            prompt: `【應用 ${i + 1}】思妤平均一步長 ${stepLen} 公尺，走了 ${stepsCount} 步花了 ${mins} 分鐘，她的分速是多少公尺/分？`,
+            answer: String(mPerMin),
+            displayAnswer: `${mPerMin} 公尺/分`,
+            hint: `先算總距離（步長 × 步數），再除以時間 ${mins} 分鐘。`,
+            steps: `總距離 ${stepLen} × ${stepsCount} ＝ ${totalDist} 公尺 → ${totalDist} ÷ ${mins} ＝ ${mPerMin}（公尺/分）。`,
+            misconceptionCode: 'M8-2'
+          };
+        },
+        (i) => {
+          const speedA = 54; // 15 m/s
+          const speedB = 18 + i; // m/s
+          const speedA_ms = speedA * 1000 / 3600;
+          const faster = speedB > speedA_ms ? '乙車' : '甲車';
+          return {
+            subtopic: '跨單位比較快慢',
+            prompt: `【應用 ${i + 1}】甲車時速 ${speedA} 公里，乙車秒速 ${speedB} 公尺，甲車與乙車哪一輛比較快？（請填「甲車」或「乙車」）`,
+            answer: faster,
+            displayAnswer: faster,
+            hint: `甲車時速 ${speedA} 公里 ＝ 秒速 ${speedA_ms} 公尺，與乙車秒速 ${speedB} 公尺比較。`,
+            steps: `甲車秒速 ${speedA_ms} 公尺，乙車秒速 ${speedB} 公尺 → ${faster} 比較快。`,
+            misconceptionCode: 'M8-4'
+          };
+        },
+        (i) => {
+          const laps = 4 + (i % 4);
+          const lapLen = 400;
+          const mPerMin = 160;
+          const mins = (laps * lapLen) / mPerMin;
+          return {
+            subtopic: '操場繞圈時間',
+            prompt: `【應用 ${i + 1}】操場一圈 ${lapLen} 公尺，自立以分速 ${mPerMin} 公尺繞操場走 ${laps} 圈，一共要花幾分鐘？`,
+            answer: String(mins),
+            displayAnswer: `${mins} 分鐘`,
+            hint: `總距離是 ${lapLen} × ${laps} ＝ ${lapLen * laps} 公尺，再除以分速 ${mPerMin}。`,
+            steps: `(${lapLen} × ${laps}) ÷ ${mPerMin} ＝ ${mins}（分鐘）。`,
+            misconceptionCode: 'M8-2'
+          };
+        }
+      ];
+
+      for (let i = 0; i < 30; i++) {
+        const item = u8AppTemplates[i % u8AppTemplates.length](i);
+        bank[8].app.push({
+          id: `U8-A-${i + 1}`,
+          unit: 8,
+          mode: 'app',
+          ...item
+        });
+      }
+
+      // ================= 第 9 單元：放大圖、縮圖與比例尺（30計算 + 30應用） =================
+      // 計算題 1~10：對應邊長與角度
+      for (let i = 0; i < 10; i++) {
+        if (i % 2 === 0) {
+          const scale = 2 + (i % 4);
+          const origSide = 5 + i;
+          const newSide = origSide * scale;
+          bank[9].calc.push({
+            id: `U9-C-${i + 1}`,
+            unit: 9,
+            mode: 'calc',
+            subtopic: '放大圖對應邊長',
+            prompt: `【計算 ${i + 1}】甲圖是乙圖的 ${scale} 倍放大圖，乙圖有一條邊長 ${origSide} 公分，甲圖對應邊長是多少公分？`,
+            answer: String(newSide),
+            displayAnswer: `${newSide} 公分`,
+            hint: `放大圖的對應邊長會乘以放大倍率 ${scale}。`,
+            steps: `${origSide} × ${scale} ＝ ${newSide}（公分）。`,
+            misconceptionCode: 'M9-3'
+          });
+        } else {
+          const origAngle = 35 + i * 4;
+          const scale = 3;
+          bank[9].calc.push({
+            id: `U9-C-${i + 1}`,
+            unit: 9,
+            mode: 'calc',
+            subtopic: '放大圖對應角度',
+            prompt: `【計算 ${i + 1}】甲圖是乙圖的 ${scale} 倍放大圖，乙圖中∠A 是 ${origAngle}°，甲圖中對應角∠D 是幾度？`,
+            answer: String(origAngle),
+            displayAnswer: `${origAngle} 度`,
+            hint: `圖形放大或縮小時，對應角角度「不會改變」。`,
+            steps: `對應角角度不變，仍為 ${origAngle} 度。`,
+            misconceptionCode: 'M9-1'
+          });
+        }
+      }
+
+      // 計算題 11~20：邊長倍率與面積倍率
+      for (let i = 0; i < 10; i++) {
+        const k = 2 + (i % 4);
+        const areaMult = k * k;
+        if (i % 2 === 0) {
+          bank[9].calc.push({
+            id: `U9-C-${i + 11}`,
+            unit: 9,
+            mode: 'calc',
+            subtopic: '放大圖面積倍數',
+            prompt: `【計算 ${i + 11}】正方形甲是正方形乙的 ${k} 倍放大圖，正方形甲的面積是正方形乙面積的幾倍？`,
+            answer: String(areaMult),
+            displayAnswer: `${areaMult} 倍`,
+            hint: `邊長變 ${k} 倍，面積會變 ${k} × ${k} 倍。`,
+            steps: `${k} × ${k} ＝ ${areaMult}（倍）。`,
+            misconceptionCode: 'M9-2'
+          });
+        } else {
+          const baseArea = 20 + i * 5;
+          const newArea = baseArea * areaMult;
+          bank[9].calc.push({
+            id: `U9-C-${i + 11}`,
+            unit: 9,
+            mode: 'calc',
+            subtopic: '放大後實際面積',
+            prompt: `【計算 ${i + 11}】一個圖形原本面積是 ${baseArea} 平方公分，將它畫成 ${k} 倍放大圖後，放大圖的面積是多少平方公分？`,
+            answer: String(newArea),
+            displayAnswer: `${newArea} 平方公分`,
+            hint: `先算面積變 ${k}×${k}＝${areaMult} 倍，再乘以原面積 ${baseArea}。`,
+            steps: `${baseArea} × (${k} × ${k}) ＝ ${newArea}（平方公分）。`,
+            misconceptionCode: 'M9-2'
+          });
+        }
+      }
+
+      // 計算題 21~30：比例尺換算（圖上長、實際長、分母）
+      for (let i = 0; i < 10; i++) {
+        const denom = 500 + i * 500; // 500 ~ 5000
+        const mapCm = 4 + (i % 5) * 2;
+        const realM = (mapCm * denom) / 100;
+        if (i % 2 === 0) {
+          bank[9].calc.push({
+            id: `U9-C-${i + 21}`,
+            unit: 9,
+            mode: 'calc',
+            subtopic: '比例尺求實際公尺',
+            prompt: `【計算 ${i + 21}】在比例尺 1 : ${denom} 的地圖上，量得某段路長 ${mapCm} 公分，實際長度是多少公尺？`,
+            answer: String(realM),
+            displayAnswer: `${realM} 公尺`,
+            hint: `圖上 ${mapCm} 公分代表實際 ${mapCm * denom} 公分，再除以 100 換成公尺。`,
+            steps: `${mapCm} × ${denom} ＝ ${mapCm * denom} 公分 ＝ ${realM}（公尺）。`,
+            misconceptionCode: 'M9-3'
+          });
+        } else {
+          bank[9].calc.push({
+            id: `U9-C-${i + 21}`,
+            unit: 9,
+            mode: 'calc',
+            subtopic: '實際公尺求圖上公分',
+            prompt: `【計算 ${i + 21}】實際長 ${realM} 公尺的步道，畫在比例尺 1 : ${denom} 的平面圖上，圖上長度是多少公分？`,
+            answer: String(mapCm),
+            displayAnswer: `${mapCm} 公分`,
+            hint: `先把實際 ${realM} 公尺換成 ${realM * 100} 公分，再除以 ${denom}。`,
+            steps: `${realM * 100} ÷ ${denom} ＝ ${mapCm}（公分）。`,
+            misconceptionCode: 'M9-3'
+          });
+        }
+      }
+
+      // 應用題 1~30（第 9 單元）
+      const u9AppTemplates = [
+        (i) => {
+          const mapCm = 3 + (i % 6);
+          const realKm = 6;
+          const realCm = realKm * 100000;
+          const denom = realCm / mapCm;
+          return {
+            subtopic: '求比例尺分母',
+            prompt: `【應用 ${i + 1}】雪芬家到公園實際距離 ${realKm} 公里，在地圖上量得距離是 ${mapCm} 公分，這張地圖的比例尺若寫成「1 : □」，□ 裡是多少？`,
+            answer: String(denom),
+            displayAnswer: `1 : ${denom}（填 ${denom}）`,
+            hint: `先把 ${realKm} 公里換成 ${realKm * 100000} 公分，再用「實際公分 ÷ 圖上公分」。`,
+            steps: `${realCm} ÷ ${mapCm} ＝ ${denom}，比例尺為 1 : ${denom}。`,
+            misconceptionCode: 'M9-3'
+          };
+        },
+        (i) => {
+          const mapA = 5 + i;
+          const mapB = 8 + i;
+          const denom = 1000;
+          const diffM = ((mapB - mapA) * denom) / 100;
+          return {
+            subtopic: '地圖兩路線實際距離差',
+            prompt: `【應用 ${i + 1}】在比例尺 1 : ${denom} 的平面圖上，家到超商長 ${mapA} 公分，家到學校長 ${mapB} 公分，兩者實際距離相差多少公尺？`,
+            answer: String(diffM),
+            displayAnswer: `${diffM} 公尺`,
+            hint: `先算圖上相差 ${mapB - mapA} 公分，乘以 ${denom} 公分後再換成公尺（÷100）。`,
+            steps: `(${mapB} － ${mapA}) × ${denom} ÷ 100 ＝ ${diffM}（公尺）。`,
+            misconceptionCode: 'M9-3'
+          };
+        },
+        (i) => {
+          const sideM = 40 + i * 10;
+          const denom = 500;
+          const mapSideCm = (sideM * 100) / denom;
+          return {
+            subtopic: '正方形場地縮圖邊長',
+            prompt: `【應用 ${i + 1}】一個邊長 ${sideM} 公尺的正方形運動場，用 1 : ${denom} 的比例尺畫在紙上，縮圖的邊長是多少公分？`,
+            answer: String(mapSideCm),
+            displayAnswer: `${mapSideCm} 公分`,
+            hint: `${sideM} 公尺 ＝ ${sideM * 100} 公分，除以 ${denom} 即得圖上公分數。`,
+            steps: `${sideM * 100} ÷ ${denom} ＝ ${mapSideCm}（公分）。`,
+            misconceptionCode: 'M9-3'
+          };
+        },
+        (i) => {
+          const r = 2 + (i % 4);
+          const angle = 60;
+          return {
+            subtopic: '扇形放大圖角度與邊長',
+            prompt: `【應用 ${i + 1}】小文把一個圓心角 ${angle}°、半徑 ${r} 公分的扇形放大成 3 倍放大圖，放大圖的圓心角是幾度？`,
+            answer: String(angle),
+            displayAnswer: `${angle} 度`,
+            hint: `放大圖只改變邊長倍率，圓心角角度維持 ${angle}° 不變。`,
+            steps: `放大圖對應角不變，圓心角仍為 ${angle}°。`,
+            misconceptionCode: 'M9-1'
+          };
+        },
+        (i) => {
+          const scale1 = 500;
+          const scale2 = 2000 + i * 500;
+          const ans = scale2 > scale1 ? '1 : ' + scale2 : '1 : ' + scale1;
+          return {
+            subtopic: '比例尺與地圖範圍大小',
+            prompt: `【應用 ${i + 1}】有兩張地圖，比例尺分別是「1 : ${scale1}」與「1 : ${scale2}」，哪一張地圖看到的實際範圍比較大？（請填「1 : ${scale1}」或「1 : ${scale2}」）`,
+            answer: ans,
+            displayAnswer: ans,
+            hint: `比例尺分母越大，代表 1 公分涵蓋的實際距離越長，看到的範圍越大。`,
+            steps: `${scale2} ＞ ${scale1}，所以 ${ans} 看到的實際範圍比較大。`,
+            misconceptionCode: 'M9-4'
+          };
+        },
+        (i) => {
+          const k = 2 + (i % 3);
+          const origSq = 16;
+          const afterSq = origSq * k * k;
+          return {
+            subtopic: '縮放後面積計算',
+            prompt: `【應用 ${i + 1}】一張面積 ${origSq} 平方公分的正方形貼紙，將邊長放大為 ${k} 倍後，新正方形的面積是多少平方公分？`,
+            answer: String(afterSq),
+            displayAnswer: `${afterSq} 平方公分`,
+            hint: `邊長變 ${k} 倍，面積變 ${k} × ${k} ＝ ${k * k} 倍。`,
+            steps: `${origSq} × (${k} × ${k}) ＝ ${afterSq}（平方公分）。`,
+            misconceptionCode: 'M9-2'
+          };
+        }
+      ];
+
+      for (let i = 0; i < 30; i++) {
+        const item = u9AppTemplates[i % u9AppTemplates.length](i);
+        bank[9].app.push({
+          id: `U9-A-${i + 1}`,
+          unit: 9,
+          mode: 'app',
+          ...item
+        });
+      }
+
+      return bank;
+    }
+
+    const QUESTION_BANK = buildAllQuestions();
+
+    // =========================================================================
+    // 3. 動態類似題產生器（針對錯題：先給 3 題類似題，若仍未精熟則持續生成新類似題）
+    // =========================================================================
+    function generateSimilarQuestion(baseQ, roundIndex) {
+      const salt = roundIndex * 7 + (baseQ.id.charCodeAt(baseQ.id.length - 1) % 5) + 1;
+      const r2 = (n) => Math.round(n * 100) / 100;
+
+      if (baseQ.unit === 6) {
+        if (baseQ.subtopic.includes('逆算')) {
+          const d = 10 + salt * 4;
+          const circ = r2(d * 3.14);
+          const isRadius = baseQ.subtopic.includes('半徑');
+          const ans = isRadius ? r2(d / 2) : d;
+          return {
+            id: `${baseQ.id}-SIM-${roundIndex}`,
+            baseId: baseQ.id,
+            unit: 6,
+            roundIndex,
+            prompt: isRadius
+              ? `【類似題・第${roundIndex}輪】一個圓的圓周長大約是 ${circ} 公分，這個圓的「半徑」是多少公分？（π = 3.14）`
+              : `【類似題・第${roundIndex}輪】一個圓的圓周長大約是 ${circ} 公分，這個圓的「直徑」是多少公分？（π = 3.14）`,
+            answer: String(ans),
+            displayAnswer: `${ans} 公分`,
+            hint: isRadius
+              ? `先用「圓周長 ÷ 3.14」算出直徑 ${d} 公分，再「÷ 2」求半徑。`
+              : `直徑 ＝ 圓周長 ÷ 3.14。`,
+            steps: isRadius
+              ? `${circ} ÷ 3.14 ＝ ${d} 公分（直徑）；${d} ÷ 2 ＝ ${ans}（公分）。`
+              : `${circ} ÷ 3.14 ＝ ${ans}（公分）。`,
+            misconceptionCode: 'M6-3'
+          };
+        }
+        if (baseQ.subtopic.includes('扇形') || baseQ.subtopic.includes('半圓')) {
+          const r = 8 + (salt % 12);
+          const deg = [90, 120, 180, 60][salt % 4];
+          const arc = r2(r * 2 * 3.14 * (deg / 360));
+          const perim = r2(arc + r * 2);
+          return {
+            id: `${baseQ.id}-SIM-${roundIndex}`,
+            baseId: baseQ.id,
+            unit: 6,
+            roundIndex,
+            prompt: `【類似題・第${roundIndex}輪】一個半徑 ${r} 公分、圓心角 ${deg}° 的扇形，它的「周長」大約是多少公分？（π = 3.14）`,
+            answer: String(perim),
+            displayAnswer: `${perim} 公分`,
+            hint: `別忘了扇形周長要加上兩條半徑（${r} × 2 ＝ ${r * 2} 公分）！`,
+            steps: `弧長 ＝ ${r}×2×3.14×(${deg}÷360) ＝ ${arc} 公分；周長 ＝ ${arc} ＋ ${r * 2} ＝ ${perim}（公分）。`,
+            misconceptionCode: 'M6-1'
+          };
+        }
+        const d = 12 + salt * 3;
+        const ans = r2(d * 3.14);
+        return {
+          id: `${baseQ.id}-SIM-${roundIndex}`,
+          baseId: baseQ.id,
+          unit: 6,
+          roundIndex,
+          prompt: `【類似題・第${roundIndex}輪】一個圓的直徑是 ${d} 公分，它的圓周長大約是多少公分？（π = 3.14）`,
+          answer: String(ans),
+          displayAnswer: `${ans} 公分`,
+          hint: `圓周長 ＝ 直徑 × 3.14。`,
+          steps: `${d} × 3.14 ＝ ${ans}（公分）。`,
+          misconceptionCode: 'M6-2'
+        };
+      }
+
+      if (baseQ.unit === 7) {
+        if (baseQ.subtopic.includes('倍率')) {
+          const k = 2 + (salt % 3);
+          const ans = k * k;
+          return {
+            id: `${baseQ.id}-SIM-${roundIndex}`,
+            baseId: baseQ.id,
+            unit: 7,
+            roundIndex,
+            prompt: `【類似題・第${roundIndex}輪】甲圓的半徑是乙圓半徑的 ${k} 倍，甲圓面積是乙圓面積的幾倍？`,
+            answer: String(ans),
+            displayAnswer: `${ans} 倍`,
+            hint: `半徑變 ${k} 倍，面積會變 ${k} × ${k} 倍。`,
+            steps: `${k} × ${k} ＝ ${ans}（倍）。`,
+            misconceptionCode: 'M7-1'
+          };
+        }
+        if (baseQ.subtopic.includes('圓環') || baseQ.subtopic.includes('步道')) {
+          const rIn = 6 + (salt % 8);
+          const rOut = rIn + 3;
+          const ans = r2((rOut * rOut - rIn * rIn) * 3.14);
+          return {
+            id: `${baseQ.id}-SIM-${roundIndex}`,
+            baseId: baseQ.id,
+            unit: 7,
+            roundIndex,
+            prompt: `【類似題・第${roundIndex}輪】一個大圓半徑 ${rOut} 公分、小圓半徑 ${rIn} 公分的圓環，面積大約是多少平方公分？（π = 3.14）`,
+            answer: String(ans),
+            displayAnswer: `${ans} 平方公分`,
+            hint: `用（大半徑² － 小半徑²）× 3.14 計算。`,
+            steps: `(${rOut}×${rOut} － ${rIn}×${rIn}) × 3.14 ＝ ${ans}（平方公分）。`,
+            misconceptionCode: 'M7-3'
+          };
+        }
+        const r = 5 + (salt % 10);
+        const deg = [90, 180, 120, 60][salt % 4];
+        const ans = r2(r * r * 3.14 * (deg / 360));
+        return {
+          id: `${baseQ.id}-SIM-${roundIndex}`,
+          baseId: baseQ.id,
+          unit: 7,
+          roundIndex,
+          prompt: `【類似題・第${roundIndex}輪】一個半徑 ${r} 公分、圓心角 ${deg}° 的扇形，面積大約是多少平方公分？（π = 3.14）`,
+          answer: String(ans),
+          displayAnswer: `${ans} 平方公分`,
+          hint: `扇形面積 ＝ 半徑 × 半徑 × 3.14 × (圓心角 ÷ 360)，不用加半徑。`,
+          steps: `${r} × ${r} × 3.14 × (${deg} ÷ 360) ＝ ${ans}（平方公分）。`,
+          misconceptionCode: 'M7-2'
+        };
+      }
+
+      if (baseQ.unit === 8) {
+        if (baseQ.subtopic.includes('比較快慢')) {
+          const msA = 15; // 54 km/h
+          const msB = 12 + (salt % 8);
+          const faster = msB > msA ? '乙車' : '甲車';
+          return {
+            id: `${baseQ.id}-SIM-${roundIndex}`,
+            baseId: baseQ.id,
+            unit: 8,
+            roundIndex,
+            prompt: `【類似題・第${roundIndex}輪】甲車時速 54 公里（即秒速 15 公尺），乙車秒速 ${msB} 公尺，哪一輛車比較快？（請填「甲車」或「乙車」）`,
+            answer: faster,
+            displayAnswer: faster,
+            hint: `直接比較秒速：甲車 15 公尺/秒 vs 乙車 ${msB} 公尺/秒。`,
+            steps: `乙車秒速 ${msB} 公尺與甲車 15 公尺/秒相比，${faster} 較快。`,
+            misconceptionCode: 'M8-4'
+          };
+        }
+        const speed = 40 + (salt % 6) * 10;
+        const hrs = 2 + (salt % 3);
+        const dist = speed * hrs;
+        return {
+          id: `${baseQ.id}-SIM-${roundIndex}`,
+          baseId: baseQ.id,
+          unit: 8,
+          roundIndex,
+          prompt: `【類似題・第${roundIndex}輪】某車以時速 ${speed} 公里的速率行駛 ${hrs} 小時，共行駛了多少公里？`,
+          answer: String(dist),
+          displayAnswer: `${dist} 公里`,
+          hint: `距離 ＝ 速率 × 時間。`,
+          steps: `${speed} × ${hrs} ＝ ${dist}（公里）。`,
+          misconceptionCode: 'M8-2'
+        };
+      }
+
+      // 第 9 單元類似題
+      if (baseQ.subtopic.includes('角度')) {
+        const ang = 40 + (salt % 7) * 10;
+        return {
+          id: `${baseQ.id}-SIM-${roundIndex}`,
+          baseId: baseQ.id,
+          unit: 9,
+          roundIndex,
+          prompt: `【類似題・第${roundIndex}輪】把一個內角為 ${ang}° 的三角形畫成 4 倍放大圖，放大後這個對應角是幾度？`,
+          answer: String(ang),
+          displayAnswer: `${ang} 度`,
+          hint: `放大圖對應角角度不會變大，仍為 ${ang}°。`,
+          steps: `對應角角度不變，答案是 ${ang} 度。`,
+          misconceptionCode: 'M9-1'
+        };
+      }
+      if (baseQ.subtopic.includes('面積')) {
+        const k = 2 + (salt % 3);
+        const mult = k * k;
+        return {
+          id: `${baseQ.id}-SIM-${roundIndex}`,
+          baseId: baseQ.id,
+          unit: 9,
+          roundIndex,
+          prompt: `【類似題・第${roundIndex}輪】將一個圖形的邊長放大為 ${k} 倍，放大後的面積會是原本面積的幾倍？`,
+          answer: String(mult),
+          displayAnswer: `${mult} 倍`,
+          hint: `面積倍率 ＝ 邊長倍率 × 邊長倍率。`,
+          steps: `${k} × ${k} ＝ ${mult}（倍）。`,
+          misconceptionCode: 'M9-2'
+        };
+      }
+      const denom = 1000 + (salt % 4) * 500;
+      const cm = 3 + (salt % 5);
+      const m = (cm * denom) / 100;
+      return {
+        id: `${baseQ.id}-SIM-${roundIndex}`,
+        baseId: baseQ.id,
+        unit: 9,
+        roundIndex,
+        prompt: `【類似題・第${roundIndex}輪】在比例尺 1 : ${denom} 的地圖上，量得某段距離 ${cm} 公分，實際長度是多少公尺？`,
+        answer: String(m),
+        displayAnswer: `${m} 公尺`,
+        hint: `先算 ${cm} × ${denom} 公分，再除以 100 換成公尺。`,
+        steps: `${cm} × ${denom} ÷ 100 ＝ ${m}（公尺）。`,
+        misconceptionCode: 'M9-3'
+      };
+    }
+
+    // =========================================================================
+    // 4. 狀態管理與本機儲存（含多位學生示範資料）
+    // =========================================================================
+    const STORAGE_KEY = 'g6_math_sem1_review_v1';
+
+    function createEmptyStudentRecord(name) {
+      return {
+        name,
+        score: 0,
+        streak: 0,
+        energy: 20,
+        // answers[questionId] = { correct: boolean, userAnswer: string, attempts: number, unit: number, mode: string }
+        answers: {},
+        // remediationTasks: array of task objects:
+        // {
+        //   taskId, unit, sourceQuestionId, subtopic, prompt, correctAnswer, displayAnswer,
+        //   userAnswer, steps, misconceptionCode,
+        //   similarQueue: [q1, q2, q3, ...],
+        //   currentSimIndex: 0,
+        //   consecutiveCorrect: 0,
+        //   mastered: false,
+        //   history: [ { round, prompt, userAnswer, correct, feedback } ]
+        // }
+        remediationTasks: [],
+        misconceptionCounts: {}
+      };
+    }
+
+    function seedInitialStore() {
+      const s1 = createEmptyStudentRecord('小宇（601-03）');
+      s1.score = 120;
+      s1.streak = 2;
+      s1.energy = 45;
+
+      // 預埋一筆錯題任務示範「一題錯題 → 3 題類似題 → 持續類似題直到概念正確無誤」
+      const sampleMissed = QUESTION_BANK[6].calc[20]; // U6-C-21 扇形周長
+      s1.answers[sampleMissed.id] = {
+        correct: false,
+        userAnswer: '18.84',
+        attempts: 1,
+        unit: 6,
+        mode: 'calc'
+      };
+      s1.misconceptionCounts['M6-1'] = 1;
+      s1.remediationTasks.push({
+        taskId: `TASK-${sampleMissed.id}`,
+        unit: 6,
+        sourceQuestionId: sampleMissed.id,
+        subtopic: sampleMissed.subtopic,
+        prompt: sampleMissed.prompt,
+        correctAnswer: sampleMissed.answer,
+        displayAnswer: sampleMissed.displayAnswer,
+        userAnswer: '18.84',
+        steps: sampleMissed.steps,
+        misconceptionCode: sampleMissed.misconceptionCode,
+        similarQueue: [
+          generateSimilarQuestion(sampleMissed, 1),
+          generateSimilarQuestion(sampleMissed, 2),
+          generateSimilarQuestion(sampleMissed, 3)
+        ],
+        currentSimIndex: 0,
+        consecutiveCorrect: 0,
+        mastered: false,
+        history: []
+      });
+
+      const s2 = createEmptyStudentRecord('佑甄（601-08）');
+      s2.score = 260;
+      s2.streak = 4;
+      s2.energy = 80;
+
+      const s3 = createEmptyStudentRecord('建華（602-12）');
+      s3.score = 180;
+      s3.streak = 1;
+      s3.energy = 55;
+
+      const s4 = createEmptyStudentRecord('琳莉（602-19）');
+      s4.score = 310;
+      s4.streak = 5;
+      s4.energy = 90;
+
+      return {
+        activeStudent: '小宇（601-03）',
+        students: {
+          '小宇（601-03）': s1,
+          '佑甄（601-08）': s2,
+          '建華（602-12）': s3,
+          '琳莉（602-19）': s4
+        }
+      };
+    }
+
+    let appState = loadStore();
+    let currentUnit = 6;
+    let currentSubTab = 'concept'; // 'concept' | 'calc' | 'app' | 'remediation'
+    let currentQuizIndex = 0;
+    let currentDiagramStep = 0;
+    let selectedTaskId = null;
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.students && parsed.activeStudent) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // 忽略儲存讀取錯誤
+      }
+      const initial = seedInitialStore();
+      saveStore(initial);
+      return initial;
+    }
+
+    function saveStore(state = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 忽略儲存寫入錯誤
+      }
+    }
+
+    function getCurrentStudent() {
+      return appState.students[appState.activeStudent];
+    }
+
+    function switchStudentProfile(name) {
+      if (!appState.students[name]) {
+        appState.students[name] = createEmptyStudentRecord(name);
+      }
+      appState.activeStudent = name;
+      selectedTaskId = null;
+      saveStore();
+      renderAll();
+      showToast(`已切換學習者為 ${name}`, '👤');
+    }
+
+    // =========================================================================
+    // 5. 頂部與單元切換
+    // =========================================================================
+    function switchTopView(view) {
+      const studentView = document.getElementById('studentView');
+      const adminView = document.getElementById('adminView');
+      const btnStudent = document.getElementById('btnStudentView');
+      const btnAdmin = document.getElementById('btnAdminView');
+
+      if (view === 'student') {
+        studentView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        btnStudent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition';
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        renderAll();
+      } else {
+        studentView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition';
+        btnStudent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('adminSelectedStudentLabel').textContent = appState.activeStudent;
+        renderAdminDashboard();
+      }
+    }
+
+    function selectUnit(unitNum) {
+      currentUnit = unitNum;
+      currentQuizIndex = 0;
+      currentDiagramStep = 0;
+      selectedTaskId = null;
+
+      document.querySelectorAll('.unit-tab').forEach((btn) => {
+        const idNum = Number(btn.id.replace('unitTab-', ''));
+        if (idNum === unitNum) {
+          btn.className = 'unit-tab text-left p-4 rounded-2xl border-2 transition-all bg-white border-indigo-600 shadow-md';
+        } else {
+          btn.className = 'unit-tab text-left p-4 rounded-2xl border-2 transition-all bg-white border-slate-200 hover:border-indigo-300';
+        }
+      });
+
+      renderAll();
+    }
+
+    function switchSubTab(tab) {
+      currentSubTab = tab;
+      currentQuizIndex = 0;
+
+      const tabs = ['concept', 'calc', 'app', 'remediation'];
+      tabs.forEach((t) => {
+        const el = document.getElementById(`subTab-${t}`);
+        if (t === tab) {
+          el.className = t === 'remediation'
+            ? 'sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition flex items-center gap-1.5'
+            : 'sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition';
+        } else {
+          el.className = t === 'remediation'
+            ? 'sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5'
+            : 'sub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+
+      document.getElementById('panel-concept').classList.toggle('hidden', tab !== 'concept');
+      document.getElementById('panel-quiz').classList.toggle('hidden', !(tab === 'calc' || tab === 'app'));
+      document.getElementById('panel-remediation').classList.toggle('hidden', tab !== 'remediation');
+
+      if (tab === 'calc' || tab === 'app') {
+        renderQuizPanel();
+      } else if (tab === 'remediation') {
+        renderRemediationPanel();
+      }
+    }
+
+    // =========================================================================
+    // 6. 推演圖解 SVG 渲染（第 6～9 單元）
+    // =========================================================================
+    function renderFormulaDiagram(unitNum, stepIdx) {
+      const meta = UNIT_META[unitNum];
+      currentDiagramStep = stepIdx;
+
+      const btnWrap = document.getElementById('diagramStepButtons');
+      btnWrap.innerHTML = meta.diagramSteps
+        .map((st, idx) => `
+          <button onclick="renderFormulaDiagram(${unitNum}, ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+            idx === stepIdx ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            圖解 ${idx + 1}
+          </button>
+        `)
+        .join('');
+
+      let svgContent = '';
+      if (unitNum === 6) {
+        if (stepIdx === 0) {
+          svgContent = `
+            <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+              <circle cx="115" cy="110" r="72" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3" />
+              <line x1="43" y1="110" x2="187" y2="110" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,4" />
+              <circle cx="115" cy="110" r="4" fill="#e11d48" />
+              <text x="115" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#be123c">直徑 d</text>
+              <text x="115" y="202" text-anchor="middle" font-size="13" font-weight="bold" fill="#312e81">圓周長 ≈ 3.14 × 直徑</text>
+              <rect x="230" y="38" width="205" height="145" rx="16" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" />
+              <text x="332" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#1e293b">圓周率 π ≈ 3.14</text>
+              <text x="332" y="102" text-anchor="middle" font-size="13" fill="#475569">圓周長 ÷ 直徑 ＝ 3.14</text>
+              <line x1="250" y1="118" x2="415" y2="118" stroke="#e2e8f0" stroke-width="1.5" />
+              <text x="332" y="144" text-anchor="middle" font-size="13" font-weight="bold" fill="#4f46e5">圓周長 ＝ 直徑 × 3.14</text>
+              <text x="332" y="166" text-anchor="middle" font-size="12" fill="#0f766e">＝ 半徑 × 2 × 3.14</text>
+            </svg>
+          `;
+        } else if (stepIdx === 1) {
+          svgContent = `
+            <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+              <circle cx="115" cy="112" r="72" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4" />
+              <path d="M 115 112 L 187 112 A 72 72 0 0 0 79 49 Z" fill="#c7d2fe" stroke="#4338ca" stroke-width="3" />
+              <text x="158" y="68" font-size="12" font-weight="bold" fill="#312e81">弧長</text>
+              <text x="131" y="104" font-size="12" font-weight="bold" fill="#1e293b">θ°</text>
+              <rect x="215" y="36" width="230" height="148" rx="16" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" />
+              <text x="275" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">弧長 ＝ 全圓周長 ×</text>
+              <text x="355" y="63" text-anchor="middle" font-size="12" font-weight="800" fill="#4f46e5">圓心角</text>
+              <line x1="330" y1="69" x2="380" y2="69" stroke="#4f46e5" stroke-width="2" />
+              <text x="355" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#4f46e5">360</text>
+              <text x="330" y="114" text-anchor="middle" font-size="12" fill="#475569">例如圓心角 90° 時：</text>
+              <text x="330" y="142" text-anchor="middle" font-size="12" font-weight="bold" fill="#059669">分子 90、分母 360 → 佔 1/4</text>
+            </svg>
+          `;
+        } else {
+          svgContent = `
+            <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+              <path d="M 120 115 L 196 115 A 76 76 0 0 0 66 61 Z" fill="#fde68a" stroke="#d97706" stroke-width="3" />
+              <line x1="120" y1="115" x2="196" y2="115" stroke="#dc2626" stroke-width="3.5" />
+              <line x1="120" y1="115" x2="66" y2="61" stroke="#dc2626" stroke-width="3.5" />
+              <text x="158" y="132" font-size="12" font-weight="bold" fill="#b91c1c">半徑 r</text>
+              <text x="74" y="96" font-size="12" font-weight="bold" fill="#b91c1c">半徑 r</text>
+              <rect x="232" y="42" width="206" height="136" rx="16" fill="#ffffff" stroke="#fcd34d" stroke-width="2" />
+              <text x="335" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">扇形周長 ＝ 弧長 ＋ 2×r</text>
+              <text x="335" y="106" text-anchor="middle" font-size="12" fill="#475569">外圍要走「彎弧」＋「兩條半徑」</text>
+              <text x="335" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">⚠️ 漏加半徑是常見扣分點！</text>
+            </svg>
+          `;
+        }
+      } else if (unitNum === 7) {
+        if (stepIdx === 0) {
+          svgContent = `
+            <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+              <g transform="translate(115,110)">
+                <circle cx="0" cy="0" r="76" fill="#d1fae5" stroke="#059669" stroke-width="2.5" />
+                <line x1="-76" y1="0" x2="76" y2="0" stroke="#047857" stroke-width="1.5" />
+                <line x1="0" y1="-76" x2="0" y2="76" stroke="#047857" stroke-width="1.5" />
+                <line x1="-54" y1="-54" x2="54" y2="54" stroke="#047857" stroke-width="1.5" />
+                <line x1="-54" y1="54" x2="54" y2="-54" stroke="#047857" stroke-width="1.5" />
+              </g>
+              <text x="115" y="204" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">將圓形等分成小扇形</text>
+              <rect x="230" y="45" width="205" height="130" rx="16" fill="#ffffff" stroke="#a7f3d0" stroke-width="2" />
+              <text x="332" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">等分越多，扇形越窄</text>
+              <text x="332" y="114" text-anchor="middle" font-size="12" fill="#475569">每一塊的直邊長度都等於「半徑 r」</text>
+              <text x="332" y="142" text-anchor="middle" font-size="12" fill="#047857">準備交錯拼成近似長方形</text>
+            </svg>
+          `;
+        } else if (stepIdx === 1) {
+          svgContent = `
+            <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+              <rect x="70" y="65" width="220" height="80" rx="8" fill="#a7f3d0" stroke="#059669" stroke-width="2.5" />
+              <line x1="97" y1="65" x2="97" y2="145" stroke="#047857" stroke-width="1.5" />
+              <line x1="125" y1="65" x2="125" y2="145" stroke="#047857" stroke-width="1.5" />
+              <line x1="152" y1="65" x2="152" y2="145" stroke="#047857" stroke-width="1.5" />
+              <line x1="180" y1="65" x2="180" y2="145" stroke="#047857" stroke-width="1.5" />
+              <line x1="207" y1="65" x2="207" y2="145" stroke="#047857" stroke-width="1.5" />
+              <line x1="235" y1="65" x2="235" y2="145" stroke="#047857" stroke-width="1.5" />
+              <line x1="262" y1="65" x2="262" y2="145" stroke="#047857" stroke-width="1.5" />
+              <text x="180" y="52" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">長 ＝ 圓周長的一半（r × 3.14）</text>
+              <text x="348" y="108" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">寬 ＝ 半徑 r</text>
+              <text x="230" y="185" text-anchor="middle" font-size="12" fill="#475569">上下弧長合起來剛好是完整圓周長，單邊就是一半</text>
+            </svg>
+          `;
+        } else {
+          svgContent = `
+            <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+              <rect x="55" y="38" width="350" height="145" rx="18" fill="#ecfdf5" stroke="#10b981" stroke-width="2.5" />
+              <text x="230" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#064e3b">長方形面積 ＝ 長 × 寬</text>
+              <text x="230" y="110" text-anchor="middle" font-size="13" font-weight="bold" fill="#047857">＝ (半徑 × 3.14) × 半徑</text>
+              <text x="230" y="148" text-anchor="middle" font-size="15" font-weight="900" fill="#059669">圓面積 ＝ 半徑 × 半徑 × 3.14</text>
+            </svg>
+          `;
+        }
+      } else if (unitNum === 8) {
+        svgContent = `
+          <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+            <polygon points="130,35 50,180 210,180" fill="#e0f2fe" stroke="#0284c7" stroke-width="3" />
+            <line x1="78" y1="130" x2="182" y2="130" stroke="#0284c7" stroke-width="2" />
+            <text x="130" y="92" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1">距離</text>
+            <text x="95" y="162" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">速率</text>
+            <text x="165" y="162" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">時間</text>
+            <rect x="242" y="38" width="195" height="145" rx="16" fill="#ffffff" stroke="#bae6fd" stroke-width="2" />
+            <text x="339" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">• 速率 ＝ 距離 ÷ 時間</text>
+            <text x="339" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">• 距離 ＝ 速率 × 時間</text>
+            <text x="339" y="134" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">• 時間 ＝ 距離 ÷ 速率</text>
+            <text x="339" y="164" text-anchor="middle" font-size="11" fill="#475569">注意時/分/秒與公里/公尺單位一致</text>
+          </svg>
+        `;
+      } else {
+        svgContent = `
+          <svg viewBox="0 0 460 220" class="w-full max-w-md h-auto">
+            <rect x="45" y="78" width="54" height="54" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.5" />
+            <text x="72" y="109" text-anchor="middle" font-size="12" font-weight="bold" fill="#581c87">1倍</text>
+            <text x="72" y="150" text-anchor="middle" font-size="11" fill="#6b21a8">面積 1</text>
+            <text x="122" y="110" text-anchor="middle" font-size="18" font-weight="bold" fill="#7e22ce">→</text>
+            <rect x="145" y="52" width="108" height="108" fill="#e9d5ff" stroke="#7e22ce" stroke-width="2.5" />
+            <text x="199" y="110" text-anchor="middle" font-size="13" font-weight="bold" fill="#581c87">邊長×2</text>
+            <text x="199" y="178" text-anchor="middle" font-size="12" font-weight="800" fill="#6b21a8">面積變 2×2＝4 倍</text>
+            <rect x="275" y="42" width="160" height="138" rx="16" fill="#ffffff" stroke="#d8b4fe" stroke-width="2" />
+            <text x="355" y="74" text-anchor="middle" font-size="12" font-weight="800" fill="#581c87">比例尺公式</text>
+            <text x="355" y="104" text-anchor="middle" font-size="11" fill="#334155">縮圖長 ： 實際長</text>
+            <text x="355" y="132" text-anchor="middle" font-size="11" font-weight="bold" fill="#7e22ce">對應角角度不變</text>
+            <text x="355" y="158" text-anchor="middle" font-size="11" fill="#0f766e">分母越大 → 範圍越大</text>
+          </svg>
+        `;
+      }
+
+      document.getElementById('formulaDiagramBox').innerHTML = svgContent;
+      const stepObj = meta.diagramSteps[stepIdx] || meta.diagramSteps[0];
+      document.getElementById('formulaDerivationSteps').innerHTML = `
+        <div class="font-extrabold text-indigo-900">${stepObj.label}</div>
+        <p class="leading-relaxed">${stepObj.explain}</p>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 渲染單元概念、迷思、統計與徽章
+    // =========================================================================
+    function computeUnitStats(student, unitNum) {
+      const calcList = QUESTION_BANK[unitNum].calc;
+      const appList = QUESTION_BANK[unitNum].app;
+
+      let calcDone = 0, calcCorrect = 0, calcAttempts = 0;
+      calcList.forEach((q) => {
+        const rec = student.answers[q.id];
+        if (rec) {
+          calcDone++;
+          calcAttempts += rec.attempts;
+          if (rec.correct) calcCorrect++;
+        }
+      });
+
+      let appDone = 0, appCorrect = 0, appAttempts = 0;
+      appList.forEach((q) => {
+        const rec = student.answers[q.id];
+        if (rec) {
+          appDone++;
+          appAttempts += rec.attempts;
+          if (rec.correct) appCorrect++;
+        }
+      });
+
+      const totalAttempts = calcAttempts + appAttempts;
+      const totalCorrect = calcCorrect + appCorrect;
+      const accuracy = totalAttempts > 0 ? ((totalCorrect / totalAttempts) * 100).toFixed(1) : '0.0';
+      const calcAcc = calcAttempts > 0 ? ((calcCorrect / calcAttempts) * 100).toFixed(1) : '0.0';
+      const appAcc = appAttempts > 0 ? ((appCorrect / appAttempts) * 100).toFixed(1) : '0.0';
+
+      const unitTasks = student.remediationTasks.filter((t) => t.unit === unitNum);
+      const pendingTasks = unitTasks.filter((t) => !t.mastered);
+      const masteredTasks = unitTasks.filter((t) => t.mastered);
+
+      // 「概念正確無誤」條件：已作答至少 5 題且目前沒有未精熟的錯題任務
+      const isConceptClear = (calcDone + appDone) >= 5 && pendingTasks.length === 0;
+
+      return {
+        calcDone,
+        calcTotal: calcList.length,
+        calcAcc,
+        appDone,
+        appTotal: appList.length,
+        appAcc,
+        totalAttempts,
+        totalCorrect,
+        accuracy,
+        pendingTasks,
+        masteredTasks,
+        totalTasks: unitTasks.length,
+        isConceptClear
+      };
+    }
+
+    function renderAll() {
+      const student = getCurrentStudent();
+      document.getElementById('studentSelect').value = appState.activeStudent;
+
+      // HUD
+      document.getElementById('hudScore').textContent = student.score;
+      document.getElementById('hudStreak').textContent = student.streak;
+      const clampedEnergy = Math.max(0, Math.min(100, student.energy));
+      document.getElementById('hudEnergyText').textContent = `${clampedEnergy}%`;
+      document.getElementById('hudEnergyBar').style.width = `${clampedEnergy}%`;
+
+      // 各單元 Tab 徽章與正確率
+      [6, 7, 8, 9].forEach((u) => {
+        const st = computeUnitStats(student, u);
+        document.getElementById(`unitAccLabel-${u}`).textContent =
+          st.totalAttempts > 0 ? `正確率 ${st.accuracy}%` : '尚未作答';
+        const badge = document.getElementById(`unitMasteryBadge-${u}`);
+        if (st.pendingTasks.length > 0) {
+          badge.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+          badge.textContent = `${st.pendingTasks.length} 錯題待練`;
+        } else if (st.isConceptClear) {
+          badge.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          badge.textContent = '✓ 概念正確無誤';
+        } else {
+          badge.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          badge.textContent = '挑戰中';
+        }
+      });
+
+      // 當前單元標題與統計
+      const meta = UNIT_META[currentUnit];
+      const curStats = computeUnitStats(student, currentUnit);
+      document.getElementById('currentUnitTitle').textContent = meta.title;
+      document.getElementById('currentUnitSubtitle').textContent = meta.subtitle;
+
+      const pill = document.getElementById('currentUnitMasteryPill');
+      if (curStats.pendingTasks.length > 0) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+        pill.textContent = `⚠️ 尚有 ${curStats.pendingTasks.length} 項錯題正在進行類似題特訓，完成後即達「概念正確無誤」`;
+      } else if (curStats.isConceptClear) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        pill.textContent = '🏆 概念正確無誤！本單元無殘留錯題，已達精熟標準';
+      } else {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700';
+        pill.textContent = '🎯 挑戰目標：完成計算與應用練習，錯題會自動推送 3 題類似題直到精熟';
+      }
+
+      document.getElementById('statUnitAccuracy').textContent = `${curStats.accuracy}%`;
+      document.getElementById('statUnitAttemptDetail').textContent = `已作答 ${curStats.totalAttempts} 題次（答對 ${curStats.totalCorrect} 次）`;
+      document.getElementById('statCalcAccuracy').textContent = `${curStats.calcAcc}%`;
+      document.getElementById('statCalcProgress').textContent = `完成 ${curStats.calcDone} / ${curStats.calcTotal} 題`;
+      document.getElementById('statAppAccuracy').textContent = `${curStats.appAcc}%`;
+      document.getElementById('statAppProgress').textContent = `完成 ${curStats.appDone} / ${curStats.appTotal} 題`;
+      document.getElementById('statPendingMistakes').textContent = `${curStats.pendingTasks.length} 項`;
+      document.getElementById('statMasteryStatusText').textContent =
+        curStats.pendingTasks.length === 0 && (curStats.calcDone + curStats.appDone) > 0
+          ? '✓ 概念正確無誤'
+          : '需完成類似題特訓';
+
+      document.getElementById('remediationCountBadge').textContent = curStats.pendingTasks.length;
+
+      // 渲染概念卡與易錯迷思
+      document.getElementById('conceptCardsList').innerHTML = meta.concepts
+        .map((c) => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <div class="font-extrabold text-sm text-slate-900">${c.title}</div>
+            <div class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-2 rounded-lg border border-indigo-100 leading-relaxed">${c.formulaHtml}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${c.desc}</p>
+          </div>
+        `)
+        .join('');
+
+      document.getElementById('misconceptionGrid').innerHTML = meta.misconceptions
+        .map((m) => `
+          <div class="p-4 rounded-2xl bg-rose-50/40 border border-rose-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm text-rose-900">迷思：${m.tag}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${m.code}</span>
+            </div>
+            <p class="text-xs text-slate-700"><strong class="text-rose-700">常見錯誤：</strong>${m.myth}</p>
+            <p class="text-xs text-slate-700"><strong class="text-emerald-700">正確觀念：</strong>${m.fix}</p>
+          </div>
+        `)
+        .join('');
+
+      renderFormulaDiagram(currentUnit, currentDiagramStep);
+
+      if (currentSubTab === 'calc' || currentSubTab === 'app') {
+        renderQuizPanel();
+      } else if (currentSubTab === 'remediation') {
+        renderRemediationPanel();
+      }
+    }
+
+    // =========================================================================
+    // 8. 30題計算題 / 30題應用題作答與錯題回饋
+    // =========================================================================
+    function getActiveQuestionList() {
+      const mode = currentSubTab === 'app' ? 'app' : 'calc';
+      return QUESTION_BANK[currentUnit][mode];
+    }
+
+    function renderQuizPanel() {
+      const list = getActiveQuestionList();
+      if (currentQuizIndex >= list.length) currentQuizIndex = 0;
+      const q = list[currentQuizIndex];
+      const student = getCurrentStudent();
+      const prevRec = student.answers[q.id];
+
+      document.getElementById('quizModePill').textContent =
+        currentSubTab === 'app' ? '概念應用題（應用問題）' : '基礎概念練習（計算題）';
+      document.getElementById('quizQuestionCounter').textContent = `第 ${currentQuizIndex + 1} / ${list.length} 題`;
+      document.getElementById('quizSubtopicTag').textContent = q.subtopic;
+      document.getElementById('quizPromptText').textContent = q.prompt;
+      document.getElementById('quizHintContent').textContent = q.hint;
+      document.getElementById('quizHintBox').classList.add('hidden');
+      document.getElementById('quizAnswerInput').value = prevRec ? prevRec.userAnswer : '';
+      document.getElementById('quizAcceptedFormatNote').textContent =
+        prevRec
+          ? `此題已作答 ${prevRec.attempts} 次，目前狀態：${prevRec.correct ? '✅ 答對' : '❌ 答錯（已納入錯題類似題特訓）'}`
+          : '提示：若答案為數值，可直接填寫數字（如 62.8、120）；若為比例尺比值或文字，依題意填寫即可。';
+
+      const fbBox = document.getElementById('quizFeedbackBox');
+      if (prevRec) {
+        renderQuestionFeedbackBox(fbBox, q, prevRec.userAnswer, prevRec.correct);
+      } else {
+        fbBox.classList.add('hidden');
+        fbBox.innerHTML = '';
+      }
+
+      // 初始化並調整手寫計算板尺寸
+      initScratchpadIfNeeded();
+      resizeScratchpadCanvas();
+
+      // 渲染 30 題題號導覽
+      const navGrid = document.getElementById('questionGridNav');
+      navGrid.innerHTML = list
+        .map((item, idx) => {
+          const r = student.answers[item.id];
+          let cls = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+          if (r) {
+            cls = r.correct
+              ? 'bg-emerald-500 text-white font-extrabold'
+              : 'bg-rose-500 text-white font-extrabold';
+          }
+          const activeRing = idx === currentQuizIndex ? 'ring-2 ring-indigo-600 ring-offset-2' : '';
+          return `
+            <button onclick="jumpToQuestion(${idx})" class="h-9 rounded-xl text-xs font-bold transition tabular-nums ${cls} ${activeRing}">
+              ${idx + 1}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderQuestionFeedbackBox(boxEl, q, userAns, isCorrect) {
+      boxEl.classList.remove('hidden');
+      const mObj = UNIT_META[q.unit].misconceptions.find((m) => m.code === q.misconceptionCode);
+
+      if (isCorrect) {
+        boxEl.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50/70 border-emerald-300 animate-pop space-y-2';
+        boxEl.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-base font-black text-emerald-800">🎉 答對了！概念掌握得很棒！</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900">+15 分 & 能量 +6%</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700"><strong>正確答案：</strong>${q.displayAnswer}</p>
+          <p class="text-xs sm:text-sm text-slate-600"><strong>解題步驟：</strong>${q.steps}</p>
+        `;
+      } else {
+        boxEl.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-rose-50/80 border-rose-300 animate-pop space-y-2.5';
+        boxEl.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-base font-black text-rose-800">❌ 這題答錯了，系統已為你建立「3 題類似題特訓」！</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-900">連擊歸零・已加入特訓</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm bg-white/80 p-3 rounded-xl border border-rose-200">
+            <div><strong class="text-rose-700">你的作答：</strong>${userAns || '（未填寫）'}</div>
+            <div><strong class="text-emerald-700">正確答案：</strong>${q.displayAnswer}</div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700"><strong>解題步驟：</strong>${q.steps}</p>
+          ${
+            mObj
+              ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+                   <div class="font-extrabold">🧠 易錯迷思診斷【${mObj.tag}】：</div>
+                   <div>${mObj.myth}</div>
+                   <div class="text-emerald-800 font-semibold">👉 修正關鍵：${mObj.fix}</div>
+                 </div>`
+              : ''
+          }
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button onclick="openRemediationForQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow transition">
+              立即前往練習 3 題類似題 →
+            </button>
+            <button onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+              先繼續下一題
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function normalizeAnswer(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/：/g, ':')
+        .replace(/公分|平方公分|公尺|平方公尺|公里|分鐘|小時|秒鐘|度|倍|元/g, '');
+    }
+
+    function checkAnswerMatch(userRaw, expectedRaw) {
+      const uNorm = normalizeAnswer(userRaw);
+      const eNorm = normalizeAnswer(expectedRaw);
+      if (!uNorm) return false;
+      if (uNorm.toLowerCase() === eNorm.toLowerCase()) return true;
+
+      // 數值比對（容許極小浮點誤差）
+      const uNum = Number(uNorm);
+      const eNum = Number(eNorm);
+      if (!Number.isNaN(uNum) && !Number.isNaN(eNum) && Number.isFinite(eNum)) {
+        return Math.abs(uNum - eNum) < 0.02;
+      }
+      return false;
+    }
+
+    function submitCurrentQuizAnswer() {
+      const list = getActiveQuestionList();
+      const q = list[currentQuizIndex];
+      const inputEl = document.getElementById('quizAnswerInput');
+      const userAns = inputEl.value.trim();
+
+      if (!userAns) {
+        showToast('請先輸入答案再送出作答喔！', '✏️');
+        inputEl.focus();
+        return;
+      }
+
+      const student = getCurrentStudent();
+      const isCorrect = checkAnswerMatch(userAns, q.answer);
+      const prev = student.answers[q.id];
+      const attempts = prev ? prev.attempts + 1 : 1;
+
+      student.answers[q.id] = {
+        correct: isCorrect,
+        userAnswer: userAns,
+        attempts,
+        unit: q.unit,
+        mode: q.mode
+      };
+
+      if (isCorrect) {
+        student.streak += 1;
+        const gainedScore = 15 + Math.min(20, student.streak * 3);
+        student.score += gainedScore;
+        student.energy = Math.min(100, student.energy + 6);
+        playTone('correct');
+        showToast(`答對了！獲得 +${gainedScore} 分（連擊 ${student.streak}）`, '🎉');
+      } else {
+        student.streak = 0;
+        student.energy = Math.max(0, student.energy - 5);
+        student.misconceptionCounts[q.misconceptionCode] =
+          (student.misconceptionCounts[q.misconceptionCode] || 0) + 1;
+        ensureRemediationTaskForQuestion(student, q, userAns);
+        playTone('wrong');
+        showToast('答錯了！已自動產生 3 題類似題加入特訓清單', '🔁');
+      }
+
+      saveStore();
+      renderAll();
+      const fbBox = document.getElementById('quizFeedbackBox');
+      renderQuestionFeedbackBox(fbBox, q, userAns, isCorrect);
+    }
+
+    function ensureRemediationTaskForQuestion(student, q, userAns) {
+      const taskId = `TASK-${q.id}`;
+      let existing = student.remediationTasks.find((t) => t.taskId === taskId);
+      if (!existing) {
+        const sim3 = [
+          generateSimilarQuestion(q, 1),
+          generateSimilarQuestion(q, 2),
+          generateSimilarQuestion(q, 3)
+        ];
+        existing = {
+          taskId,
+          unit: q.unit,
+          sourceQuestionId: q.id,
+          subtopic: q.subtopic,
+          prompt: q.prompt,
+          correctAnswer: q.answer,
+          displayAnswer: q.displayAnswer,
+          userAnswer: userAns,
+          steps: q.steps,
+          misconceptionCode: q.misconceptionCode,
+          similarQueue: sim3,
+          currentSimIndex: 0,
+          consecutiveCorrect: 0,
+          mastered: false,
+          history: []
+        };
+        student.remediationTasks.unshift(existing);
+      } else {
+        // 若先前已精熟但再次答錯，重新開啟特訓並追加新的類似題
+        existing.mastered = false;
+        existing.consecutiveCorrect = 0;
+        existing.userAnswer = userAns;
+        const nextRound = existing.similarQueue.length + 1;
+        existing.similarQueue.push(generateSimilarQuestion(q, nextRound));
+        existing.currentSimIndex = existing.similarQueue.length - 1;
+      }
+      selectedTaskId = existing.taskId;
+    }
+
+    function openRemediationForQuestion(qId) {
+      const student = getCurrentStudent();
+      const task = student.remediationTasks.find((t) => t.sourceQuestionId === qId);
+      if (task) {
+        selectedTaskId = task.taskId;
+      }
+      switchSubTab('remediation');
+    }
+
+    function jumpToQuestion(idx) {
+      currentQuizIndex = idx;
+      renderQuizPanel();
+    }
+
+    function prevQuestion() {
+      const list = getActiveQuestionList();
+      currentQuizIndex = (currentQuizIndex - 1 + list.length) % list.length;
+      renderQuizPanel();
+    }
+
+    function nextQuestion() {
+      const list = getActiveQuestionList();
+      currentQuizIndex = (currentQuizIndex + 1) % list.length;
+      renderQuizPanel();
+    }
+
+    function jumpToNextUnanswered() {
+      const list = getActiveQuestionList();
+      const student = getCurrentStudent();
+      const idx = list.findIndex((item) => !student.answers[item.id]);
+      if (idx !== -1) {
+        currentQuizIndex = idx;
+        renderQuizPanel();
+        showToast(`已跳至第 ${idx + 1} 題未作答題目`, '🧭');
+      } else {
+        showToast('這 30 題你都已經作答過囉！', '🌟');
+      }
+    }
+
+    function toggleHint() {
+      document.getElementById('quizHintBox').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 9. 錯題類似題特訓（1錯題 → 3類似題 → 回饋 → 繼續類似題 → 概念正確無誤）
+    // =========================================================================
+    function renderRemediationPanel() {
+      const student = getCurrentStudent();
+      const unitTasks = student.remediationTasks.filter((t) => t.unit === currentUnit);
+      const masteredCount = unitTasks.filter((t) => t.mastered).length;
+
+      document.getElementById('remMasteredSummary').textContent =
+        `${masteredCount} / ${unitTasks.length} 項已精熟`;
+
+      const listEl = document.getElementById('remediationTaskList');
+      const benchEl = document.getElementById('remediationWorkbench');
+
+      if (unitTasks.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">
+            ✨ 本單元目前沒有錯題紀錄！繼續保持，概念正確無誤！
+          </div>
+        `;
+        benchEl.innerHTML = `
+          <div class="text-center py-10 space-y-2">
+            <div class="text-4xl">🏆</div>
+            <div class="text-lg font-black text-emerald-700">本單元目前沒有待特訓的錯題！</div>
+            <p class="text-xs text-slate-500">你可以繼續挑戰計算題或應用題，若遇到錯題會自動在這裡安排 3 題類似題練習。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!selectedTaskId || !unitTasks.some((t) => t.taskId === selectedTaskId)) {
+        const firstPending = unitTasks.find((t) => !t.mastered) || unitTasks[0];
+        selectedTaskId = firstPending.taskId;
+      }
+
+      listEl.innerHTML = unitTasks
+        .map((task) => {
+          const isSelected = task.taskId === selectedTaskId;
+          const statusBadge = task.mastered
+            ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ 已精熟</span>`
+            : `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">類似題 ${Math.min(task.currentSimIndex + 1, task.similarQueue.length)}/${task.similarQueue.length}</span>`;
+
+          return `
+            <button onclick="selectRemediationTask('${task.taskId}')" class="w-full text-left p-3.5 rounded-2xl border-2 transition ${
+              isSelected
+                ? 'border-indigo-600 bg-indigo-50/50 shadow-sm'
+                : 'border-slate-200 bg-white hover:border-slate-300'
+            }">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-extrabold text-indigo-700">${task.sourceQuestionId}・${task.subtopic}</span>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-slate-700 line-clamp-2">${task.prompt}</p>
+            </button>
+          `;
+        })
+        .join('');
+
+      const activeTask = unitTasks.find((t) => t.taskId === selectedTaskId);
+      if (!activeTask) return;
+
+      const simQ = activeTask.similarQueue[activeTask.currentSimIndex] || activeTask.similarQueue[0];
+      const mObj = UNIT_META[activeTask.unit].misconceptions.find((m) => m.code === activeTask.misconceptionCode);
+      const totalRoundsGenerated = activeTask.similarQueue.length;
+      const currentRoundNum = activeTask.currentSimIndex + 1;
+
+      benchEl.innerHTML = `
+        <div class="space-y-4">
+          <!-- 原始錯題回顧卡 -->
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-extrabold text-rose-800">📌 原始錯題回顧（${activeTask.sourceQuestionId}）</span>
+              <span class="text-xs font-bold text-rose-700">連續答對類似題：${activeTask.consecutiveCorrect} / 2 題達標</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900">${activeTask.prompt}</p>
+            <div class="text-xs text-slate-700 flex flex-wrap gap-4">
+              <span>原錯誤作答：<strong class="text-rose-700">${activeTask.userAnswer}</strong></span>
+              <span>正確答案：<strong class="text-emerald-700">${activeTask.displayAnswer}</strong></span>
+            </div>
+            ${
+              mObj
+                ? `<p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 mt-1">
+                     <strong>迷思提醒【${mObj.tag}】：</strong>${mObj.fix}
+                   </p>`
+                : ''
+            }
+          </div>
+
+          ${
+            activeTask.mastered
+              ? `<div class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center space-y-2 animate-pop">
+                   <div class="text-3xl">🌟</div>
+                   <div class="text-lg font-black text-emerald-800">恭喜！此錯題類似題已連續答對，概念正確無誤！</div>
+                   <p class="text-xs text-emerald-700">你已完成共 ${activeTask.history.length} 次類似題特訓，並獲得精熟加分。</p>
+                 </div>`
+              : `<div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/50 border-2 border-indigo-200 space-y-3">
+                   <div class="flex items-center justify-between flex-wrap gap-2">
+                     <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white">
+                       類似題特訓・第 ${currentRoundNum} 題（本批已備妥 ${totalRoundsGenerated} 題類似題）
+                     </span>
+                     <span class="text-xs font-bold text-indigo-700">答錯會自動再出新的類似題喔！</span>
+                   </div>
+                   <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">${simQ.prompt}</p>
+                   <div class="text-xs text-slate-600 bg-white/80 p-2.5 rounded-xl border border-indigo-100">
+                     💡 <strong>解題引導：</strong>${simQ.hint}
+                   </div>
+                   <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                     <input id="simAnswerInput" type="text" onkeydown="if(event.key==='Enter') submitSimilarAnswer('${activeTask.taskId}')" placeholder="輸入這題類似題的答案" class="flex-1 px-4 py-3 rounded-xl bg-white border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none text-base font-bold text-slate-900 tabular-nums" />
+                     <button onclick="submitSimilarAnswer('${activeTask.taskId}')" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow transition">
+                       送出類似題答案
+                     </button>
+                   </div>
+                 </div>`
+          }
+
+          <!-- 本任務類似題作答回饋紀錄 -->
+          <div id="simFeedbackArea" class="space-y-2">
+            ${
+              activeTask.history.length > 0
+                ? `<div class="text-xs font-extrabold text-slate-700">📝 本錯題類似題作答回饋紀錄：</div>` +
+                  activeTask.history
+                    .slice()
+                    .reverse()
+                    .map((h) => `
+                      <div class="p-3 rounded-xl border text-xs space-y-1 ${
+                        h.correct ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950' : 'bg-rose-50/60 border-rose-200 text-rose-950'
+                      }">
+                        <div class="font-bold">${h.correct ? '✅ 答對' : '❌ 答錯'}（第 ${h.round} 題）：你的作答「${h.userAnswer}」｜ 正解「${h.correctAnswer}」</div>
+                        <div class="text-slate-700">${h.feedback}</div>
+                      </div>
+                    `)
+                    .join('')
+                : ''
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRemediationTask(taskId) {
+      selectedTaskId = taskId;
+      renderRemediationPanel();
+    }
+
+    function submitSimilarAnswer(taskId) {
+      const student = getCurrentStudent();
+      const task = student.remediationTasks.find((t) => t.taskId === taskId);
+      if (!task || task.mastered) return;
+
+      const simQ = task.similarQueue[task.currentSimIndex] || task.similarQueue[0];
+      const inputEl = document.getElementById('simAnswerInput');
+      const userAns = inputEl.value.trim();
+
+      if (!userAns) {
+        showToast('請先輸入類似題答案！', '✏️');
+        inputEl.focus();
+        return;
+      }
+
+      const isCorrect = checkAnswerMatch(userAns, simQ.answer);
+      const roundNumber = task.currentSimIndex + 1;
+
+      if (isCorrect) {
+        task.consecutiveCorrect += 1;
+        student.streak += 1;
+        student.score += 20;
+        student.energy = Math.min(100, student.energy + 8);
+        playTone('correct');
+
+        // 連續答對 2 題類似題即判定該錯題概念正確無誤
+        if (task.consecutiveCorrect >= 2) {
+          task.mastered = true;
+          student.score += 25;
+          student.energy = Math.min(100, student.energy + 10);
+          playTone('mastery');
+          showToast('太棒了！類似題已連續答對，此項概念正確無誤！', '🏆');
+        } else {
+          if (task.currentSimIndex + 1 >= task.similarQueue.length) {
+            task.similarQueue.push(generateSimilarQuestion(
+              { id: task.sourceQuestionId, unit: task.unit, subtopic: task.subtopic, prompt: task.prompt },
+              task.similarQueue.length + 1
+            ));
+          }
+          task.currentSimIndex += 1;
+          showToast('類似題答對了！再接再厲完成下一題確認精熟', '✅');
+        }
+
+        task.history.push({
+          round: roundNumber,
+          userAnswer: userAns,
+          correctAnswer: simQ.displayAnswer,
+          correct: true,
+          feedback: `解析：${simQ.steps}`
+        });
+      } else {
+        // 答錯：歸零連續答對，並繼續生成新的類似題型練習題
+        task.consecutiveCorrect = 0;
+        student.streak = 0;
+        student.energy = Math.max(0, student.energy - 4);
+        student.misconceptionCounts[task.misconceptionCode] =
+          (student.misconceptionCounts[task.misconceptionCode] || 0) + 1;
+        playTone('wrong');
+
+        // 確保至少有 3 題，且若目前在佇列尾端則持續新增類似題
+        while (task.similarQueue.length < 3) {
+          task.similarQueue.push(generateSimilarQuestion(
+            { id: task.sourceQuestionId, unit: task.unit, subtopic: task.subtopic, prompt: task.prompt },
+            task.similarQueue.length + 1
+          ));
+        }
+        if (task.currentSimIndex + 1 >= task.similarQueue.length) {
+          task.similarQueue.push(generateSimilarQuestion(
+            { id: task.sourceQuestionId, unit: task.unit, subtopic: task.subtopic, prompt: task.prompt },
+            task.similarQueue.length + 1
+          ));
+        }
+        task.currentSimIndex += 1;
+
+        task.history.push({
+          round: roundNumber,
+          userAnswer: userAns,
+          correctAnswer: simQ.displayAnswer,
+          correct: false,
+          feedback: `錯題回饋：${simQ.steps}（系統已為你準備下一題類似題繼續練習！）`
+        });
+        showToast('這題類似題還差一點，系統已為你準備新的類似題繼續練習！', '🔁');
+      }
+
+      saveStore();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 10. 教師後台渲染、重置與 CSV 匯出
+    // =========================================================================
+    function renderAdminDashboard() {
+      const names = Object.keys(appState.students);
+      const tbody = document.getElementById('adminStudentTableBody');
+
+      tbody.innerHTML = names
+        .map((n) => {
+          const st = appState.students[n];
+          const u6 = computeUnitStats(st, 6);
+          const u7 = computeUnitStats(st, 7);
+          const u8 = computeUnitStats(st, 8);
+          const u9 = computeUnitStats(st, 9);
+
+          const totalAtt = u6.totalAttempts + u7.totalAttempts + u8.totalAttempts + u9.totalAttempts;
+          const totalCor = u6.totalCorrect + u7.totalCorrect + u8.totalCorrect + u9.totalCorrect;
+          const overallAcc = totalAtt > 0 ? ((totalCor / totalAtt) * 100).toFixed(1) : '0.0';
+          const pendingTotal =
+            u6.pendingTasks.length + u7.pendingTasks.length + u8.pendingTasks.length + u9.pendingTasks.length;
+
+          const isCurrent = n === appState.activeStudent;
+
+          return `
+            <tr class="${isCurrent ? 'bg-indigo-50/50 font-semibold' : 'hover:bg-slate-50'}">
+              <td class="py-3 px-3">
+                <button onclick="selectAdminStudent('${n}')" class="text-left font-extrabold text-indigo-700 hover:underline">
+                  ${n} ${isCurrent ? '（目前檢視）' : ''}
+                </button>
+              </td>
+              <td class="py-3 px-3">⭐ ${st.score} 分 / ⚡ ${st.energy}%</td>
+              <td class="py-3 px-3">${totalAtt} 題次</td>
+              <td class="py-3 px-3 font-bold text-indigo-600">${overallAcc}%</td>
+              <td class="py-3 px-3">${u6.accuracy}% ${u6.isConceptClear ? '✓' : ''}</td>
+              <td class="py-3 px-3">${u7.accuracy}% ${u7.isConceptClear ? '✓' : ''}</td>
+              <td class="py-3 px-3">${u8.accuracy}% ${u8.isConceptClear ? '✓' : ''}</td>
+              <td class="py-3 px-3">${u9.accuracy}% ${u9.isConceptClear ? '✓' : ''}</td>
+              <td class="py-3 px-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${
+                  pendingTotal === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'
+                }">${pendingTotal} 項</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const activeSt = getCurrentStudent();
+      document.getElementById('adminSelectedStudentLabel').textContent = activeSt.name;
+      const unitFilter = document.getElementById('adminUnitFilter').value;
+
+      const filteredTasks = activeSt.remediationTasks.filter((t) =>
+        unitFilter === 'all' ? true : String(t.unit) === unitFilter
+      );
+
+      const mistakeListEl = document.getElementById('adminMistakeList');
+      if (filteredTasks.length === 0) {
+        mistakeListEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            此篩選條件下尚無錯題紀錄。
+          </div>
+        `;
+      } else {
+        mistakeListEl.innerHTML = filteredTasks
+          .map((t) => `
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-indigo-700">第${t.unit}單元・${t.sourceQuestionId}（${t.subtopic}）</span>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${
+                  t.mastered ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'
+                }">
+                  ${t.mastered ? '✓ 類似題已精熟' : `特訓中（已出 ${t.similarQueue.length} 題類似題）`}
+                </span>
+              </div>
+              <p class="text-xs font-bold text-slate-900">${t.prompt}</p>
+              <div class="text-xs text-slate-600">
+                錯誤作答：<span class="text-rose-700 font-bold">${t.userAnswer}</span> ／ 正解：<span class="text-emerald-700 font-bold">${t.displayAnswer}</span> ／ 迷思代碼：${t.misconceptionCode}
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      // 迷思統計
+      const allMisconceptions = [];
+      [6, 7, 8, 9].forEach((u) => {
+        UNIT_META[u].misconceptions.forEach((m) => {
+          allMisconceptions.push({
+            unit: u,
+            ...m,
+            count: activeSt.misconceptionCounts[m.code] || 0
+          });
+        });
+      });
+      allMisconceptions.sort((a, b) => b.count - a.count);
+
+      document.getElementById('adminMisconceptionStats').innerHTML = allMisconceptions
+        .slice(0, 8)
+        .map((m) => {
+          const widthPct = Math.min(100, m.count * 25);
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-extrabold text-slate-800">[第${m.unit}單元] ${m.tag}</span>
+                <span class="font-black text-rose-600 tabular-nums">${m.count} 次</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full transition-all" style="width: ${widthPct}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectAdminStudent(name) {
+      appState.activeStudent = name;
+      saveStore();
+      renderAdminDashboard();
+      showToast(`已切換後台檢視學生：${name}`, '📋');
+    }
+
+    function resetCurrentStudentData() {
+      const name = appState.activeStudent;
+      appState.students[name] = createEmptyStudentRecord(name);
+      selectedTaskId = null;
+      saveStore();
+      renderAdminDashboard();
+      showToast(`已重置 ${name} 的作答與錯題紀錄`, '🗑️');
+    }
+
+    function exportAdminReportCSV() {
+      const rows = [
+        ['學生', '積分', '能量(%)', '總作答題次', '答對次數', '整體正確率(%)', '待解錯題數']
+      ];
+      Object.keys(appState.students).forEach((name) => {
+        const st = appState.students[name];
+        const stats = [6, 7, 8, 9].map((u) => computeUnitStats(st, u));
+        const att = stats.reduce((acc, s) => acc + s.totalAttempts, 0);
+        const cor = stats.reduce((acc, s) => acc + s.totalCorrect, 0);
+        const pend = stats.reduce((acc, s) => acc + s.pendingTasks.length, 0);
+        const pct = att > 0 ? ((cor / att) * 100).toFixed(1) : '0.0';
+        rows.push([name, st.score, st.energy, att, cor, pct, pend]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map((r) => r.map((v) => `"${v}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '六年級數學期末評量複習_作答報表.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出作答報表 CSV 檔！', '📥');
+    }
+
+    // =========================================================================
+    // 11. 初始化啟動
+    // =========================================================================
+    // 11. 手寫計算板（筆、橡皮、清除）與初始化啟動
+    // =========================================================================
+    let scratchpadTool = 'pen'; // 'pen' | 'eraser'
+    let isDrawingScratchpad = false;
+    let lastScratchPoint = null;
+    let scratchpadBound = false;
+
+    function setScratchpadTool(tool) {
+      scratchpadTool = tool;
+      const penBtn = document.getElementById('toolPenBtn');
+      const eraserBtn = document.getElementById('toolEraserBtn');
+      const modeLabel = document.getElementById('scratchpadModeLabel');
+
+      if (!penBtn || !eraserBtn) return;
+
+      if (tool === 'pen') {
+        penBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition';
+        eraserBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        if (modeLabel) modeLabel.textContent = '目前工具：筆（書寫算式／草稿）';
+      } else {
+        eraserBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-600 text-white shadow-sm transition';
+        penBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        if (modeLabel) modeLabel.textContent = '目前工具：橡皮（擦除修改筆跡）';
+      }
+    }
+
+    function getCanvasCoords(canvas, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function drawScratchSegment(ctx, fromPt, toPt) {
+      ctx.save();
+      if (scratchpadTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1e293b';
+      }
+      ctx.beginPath();
+      ctx.moveTo(fromPt.x, fromPt.y);
+      ctx.lineTo(toPt.x, toPt.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function initScratchpadIfNeeded() {
+      if (scratchpadBound) return;
+      const canvas = document.getElementById('scratchpadCanvas');
+      if (!canvas) return;
+
+      scratchpadBound = true;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        isDrawingScratchpad = true;
+        lastScratchPoint = getCanvasCoords(canvas, e.clientX, e.clientY);
+        const ctx = canvas.getContext('2d');
+        drawScratchSegment(ctx, lastScratchPoint, {
+          x: lastScratchPoint.x + 0.2,
+          y: lastScratchPoint.y + 0.2
+        });
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawingScratchpad || !lastScratchPoint) return;
+        e.preventDefault();
+        const nextPt = getCanvasCoords(canvas, e.clientX, e.clientY);
+        const ctx = canvas.getContext('2d');
+        drawScratchSegment(ctx, lastScratchPoint, nextPt);
+        lastScratchPoint = nextPt;
+      });
+
+      const stopDraw = (e) => {
+        if (isDrawingScratchpad && canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+        isDrawingScratchpad = false;
+        lastScratchPoint = null;
+      };
+
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('panel-quiz').classList.contains('hidden')) {
+          resizeScratchpadCanvas();
+        }
+      });
+    }
+
+    function resizeScratchpadCanvas() {
+      const canvas = document.getElementById('scratchpadCanvas');
+      const wrapper = document.getElementById('scratchpadWrapper');
+      if (!canvas || !wrapper) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tempCtx = tempCanvas.getContext('2d');
+      if (canvas.width > 0 && canvas.height > 0) {
+        tempCtx.drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+        ctx.drawImage(
+          tempCanvas,
+          0,
+          0,
+          tempCanvas.width,
+          tempCanvas.height,
+          0,
+          0,
+          rect.width,
+          rect.height
+        );
+      }
+    }
+
+    function clearScratchpad() {
+      const canvas = document.getElementById('scratchpadCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      showToast('已清除手寫計算板內容', '🧽');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initScratchpadIfNeeded();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
